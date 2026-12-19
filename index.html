@@ -104,10 +104,10 @@
   .modeBtn .t{font-size:17px;letter-spacing:.2em;display:block}
   .modeBtn .d{font-size:11.5px;color:#b3a284;display:block;margin-top:3px;letter-spacing:.05em;line-height:1.5}
   .modeBtn.sel{border-color:#8e1a1e;background:rgba(48,9,10,.78);box-shadow:0 0 18px rgba(160,20,20,.35) inset}
-  .diffRow{display:flex;gap:8px;align-items:center;margin:6px 0 14px;font-size:13px;letter-spacing:.2em;color:#b3a284}
-  .diffBtn{min-height:38px;padding:6px 16px;cursor:pointer;background:rgba(20,12,8,.7);
+  .diffRow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 14px;font-size:13px;letter-spacing:.2em;color:#b3a284}
+  .diffBtn,.mapBtn{min-height:38px;padding:6px 16px;cursor:pointer;background:rgba(20,12,8,.7);
     border:1px solid rgba(216,178,90,.35);color:#d9cbae;font-family:inherit;font-size:14px;letter-spacing:.25em}
-  .diffBtn.sel{border-color:#e8c85a;color:#e8c85a;background:rgba(80,58,14,.5)}
+  .diffBtn.sel,.mapBtn.sel{border-color:#e8c85a;color:#e8c85a;background:rgba(80,58,14,.5)}
   #startBtn{display:block;width:100%;min-height:58px;cursor:pointer;border:1px solid #7d1418;
     background:linear-gradient(180deg,#7d161a,#470a0d);color:#e9dcc0;font-family:inherit;
     font-size:21px;letter-spacing:.55em;text-indent:.55em;box-shadow:0 6px 26px rgba(140,15,15,.45)}
@@ -182,6 +182,7 @@
   #btnAct{right:24px;bottom:calc(252px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
     width:66px;height:66px;border-color:rgba(232,200,90,.85);background:rgba(70,44,10,.68)}
   #btnMap{right:104px;bottom:calc(206px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:52px;height:52px}
+  #btnCoin{right:104px;bottom:calc(264px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:52px;height:52px}
   @media (max-width:640px){
     #title{background:linear-gradient(180deg,rgba(3,2,4,.55),rgba(3,2,4,.9) 62%);justify-content:center;padding-left:16px}
     .story{font-size:13.5px}
@@ -240,6 +241,7 @@
   <button class="tBtn" id="btnLamp">熄灯</button>
   <button class="tBtn" id="btnMap">宅图</button>
   <button class="tBtn" id="btnAct">互动</button>
+  <button class="tBtn" id="btnCoin">投币</button>
 </div>
 
 <div id="title" class="overlay">
@@ -261,10 +263,17 @@
       <button class="diffBtn sel" data-diff="1">惊 魂</button>
       <button class="diffBtn" data-diff="2">噩 梦</button>
     </div>
+    <div class="diffRow">地 图
+      <button class="mapBtn sel" data-map="-1">随 机</button>
+      <button class="mapBtn" data-map="0">林家老宅</button>
+      <button class="mapBtn" data-map="1">义庄停尸院</button>
+      <button class="mapBtn" data-map="2">纸扎铺后院</button>
+      <button class="mapBtn" data-map="3">宗祠夜雨</button>
+    </div>
     <button id="startBtn">推 门 入 宅</button>
     <div class="controls" id="ctrlText">
       <b>WASD</b> 移动 · <b>鼠标</b> 转向 · <b>Shift</b> 疾跑 · <b>C</b> 蹲伏 · <b>E</b> 互动（开门 / 躲衣柜 / 读信）<br>
-      <b>Q</b> 定身符 · <b>F</b> 熄灯/点灯 · <b>M</b> 宅院图 · <b>P</b> 暂停与设置<br>
+      <b>Q</b> 定身符 · <b>R</b> 投铜钱引鬼 · <b>F</b> 熄灯/点灯 · <b>M</b> 宅院图 · <b>P</b> 暂停与设置<br>点香炉可回理智（但烟会引它来）；每隔一阵有<b>猎杀时刻</b>，它更快、灯更暗，熄灯躲好。<br>
       双人时贰号玩家：<b>方向键</b> 转向移动 · <b>回车</b> 扑袭。手机：左摇杆移动，拖动右半屏转向。
     </div>
     <div class="netNote"><b>联机版：</b>左下角开房间，把5位房间码或邀请链接发给朋友，手机电脑都能进同一座老宅（最多5人）。可选逃生者或纸人鬼——有人扮鬼真人追真人，没人扮鬼时AI纸人巡逻。单人/同屏双人照常可玩。</div>
@@ -354,6 +363,7 @@ function initAudio(){
     var rf2=AC.createBiquadFilter();rf2.type="lowpass";rf2.frequency.value=6800;
     rainGain=AC.createGain();rainGain.gain.value=(typeof SETTINGS!=="undefined"&&!SETTINGS.rain)?0:0.055;
     rsrc.connect(rf);rf.connect(rf2);rf2.connect(rainGain);rainGain.connect(masterGain);rsrc.start();
+    startMusic();
   }catch(e){}
 }
 function tone(freq,dur,type,vol,slideTo,delay){
@@ -391,6 +401,83 @@ function ghostPan(){
   var rightX=Math.cos(P.yaw),rightZ=-Math.sin(P.yaw);
   return clamp((dx*rightX+dz*rightZ)/len,-1,1);
 }
+
+/* ---- 背景音乐：羽调式五声，古琴拨弦 + 箫 + 低锣 + 鼓点，追逐/猎杀时加密 ---- */
+var musicGain=null,musicTimer=null,musicStep=0,musicNote=4;
+function startMusic(){
+  if(musicTimer||!AC)return;
+  musicGain=AC.createGain();musicGain.gain.value=0.9;musicGain.connect(masterGain);
+  musicTimer=setInterval(musicTick,420);
+}
+function mTone(freq,dur,vol,type,slide,delay,vib){
+  if(!AC||muted||!musicGain)return;var t=AC.currentTime+(delay||0);
+  var o=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter();
+  o.type=type||"triangle";o.frequency.setValueAtTime(freq,t);
+  if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(20,slide),t+dur);
+  if(vib){var vo=AC.createOscillator(),vg=AC.createGain();vo.frequency.value=vib;vg.gain.value=freq*0.006;
+    vo.connect(vg);vg.connect(o.frequency);vo.start(t);vo.stop(t+dur+0.05)}
+  f.type="lowpass";f.frequency.value=(type==="sawtooth")?1500:2600;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||0.05,t+0.06);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(f);f.connect(g);g.connect(musicGain);o.start(t);o.stop(t+dur+0.05);
+}
+function gongHit(vol,delay){
+  [98,146.8,196,261.6,392].forEach(function(f,i){mTone(f*(1+(i%2)*0.004),3.4-i*0.4,(vol||0.05)/(i+1),"sine",f*0.99,delay||0,0)});
+}
+function drumHit(vol,delay){mTone(74,0.42,vol||0.1,"sine",38,delay||0,0)}
+
+/* 30秒循环节选：传统公版民歌《茉莉花》《孟姜女》《小白菜》曲调，
+   放慢、微走调、八音盒+古琴+远唢呐合成——无版权录音、无现代作品采样。
+   每步0.42秒，72步≈30秒。音高为频率，[步]=[[频率,时长,音量,音色,滑音]] */
+var MUSIC_SCORE={
+  /* 茉莉花（0-17步）：3 5 6 5 3 5 6 5 3 2 3 */
+  0:[[369.99,2.4,0.05,"triangle",366]],2:[[440,2.2,0.05,"triangle",436]],
+  4:[[493.88,2.6,0.052,"triangle",489]],6:[[440,2,0.045,"triangle",436]],
+  8:[[369.99,2.2,0.05,"triangle",366]],10:[[440,1.8,0.042,"sine",436]],
+  12:[[493.88,2.4,0.048,"sine",488]],14:[[440,1.8,0.04,"sine",436]],
+  16:[[369.99,2.6,0.046,"triangle",362]],
+  /* 孟姜女（18-35步）：3 2 1 2 3 5 3 2 1 */
+  18:[[369.99,2.4,0.05,"triangle",366]],20:[[329.63,2.2,0.046,"triangle",326]],
+  22:[[293.66,2.8,0.05,"triangle",290]],25:[[329.63,1.8,0.04,"sine",326]],
+  27:[[369.99,2.4,0.048,"triangle",365]],29:[[440,2.2,0.046,"sine",435]],
+  31:[[369.99,2,0.042,"sine",365]],33:[[329.63,2.6,0.044,"triangle",324]],
+  /* 小白菜（36-53步）：5 6 5 3 2 3 2 1（低八度，唢呐感） */
+  36:[[220,2.6,0.04,"sawtooth",217]],39:[[246.94,2.4,0.04,"sawtooth",244]],
+  42:[[220,2.4,0.038,"sawtooth",217]],45:[[185,2.6,0.04,"sawtooth",182]],
+  48:[[164.81,2.2,0.036,"sawtooth",162]],50:[[185,2,0.036,"sawtooth",182]],
+  52:[[146.83,3,0.042,"sawtooth",144]],
+  /* 收尾（54-71步）：远唢呐哭腔 + 锣鼓 + 静默 */
+  54:[[698.46,2.2,0.032,"sawtooth",587.33]],58:[[659.25,2,0.028,"sawtooth",523.25]],
+  62:[[587.33,2.6,0.03,"sawtooth",440]]
+};
+function musicTick(){
+  if(!AC||muted)return;
+  var playing=(typeof G!=="undefined"&&G.state==="playing");
+  var chase=playing&&typeof GH!=="undefined"&&(GH.state==="chase"||GH.dashT>0);
+  var hunt=playing&&G.hunt>0;
+  musicStep++;
+  var loopStep=musicStep%72; /* 72步×0.42秒≈30秒连放循环 */
+  var evs=MUSIC_SCORE[loopStep];
+  if(evs){
+    var det=(typeof G!=="undefined"&&G.sanity<35)?0.982:0.994;
+    var volScale=playing?1:0.72;
+    evs.forEach(function(ev){
+      mTone(ev[0]*det,ev[1],ev[2]*volScale,ev[3],ev[4]?ev[4]*det:null,0,5);
+      mTone(ev[0]*2*det,ev[1]*0.7,ev[2]*0.32*volScale,"sine",null,0.03,4);
+      /* 阴森回声：延迟重复，音高下坠 */
+      mTone(ev[0]*det*0.997,ev[1],ev[2]*0.36*volScale,"sine",ev[0]*0.97,0.84,3);
+    });
+  }
+  if(loopStep===54)gongHit(0.07);
+  if(loopStep===62){gongHit(0.09);drumHit(0.14,0.1)}
+  if(loopStep===66)drumHit(0.1);
+  if(musicStep%16===0)mTone(73.42,5,0.05,"sine",73,0,0);
+  if(musicStep%32===24)gongHit(0.05);
+  if(chase||hunt){
+    if(musicStep%2===0)drumHit(hunt?0.17:0.11);
+    if(musicStep%8===4)mTone(466.16,0.9,0.028,"sawtooth",440,0,7);
+  }else if(playing&&musicStep%8===0&&Math.random()<0.5)drumHit(0.045);
+}
 var SFX={
   step:function(run){noiseHit(0.09,run?0.16:0.08,run?500:380,"lowpass")},
   pickup:function(){tone(880,0.5,"triangle",0.22);tone(1318,0.7,"triangle",0.16,null,0.07);tone(1760,0.9,"sine",0.1,null,0.15)},
@@ -426,6 +513,10 @@ var SFX={
     tone(1760,0.8,"sawtooth",0.1,240);tone(64,0.9,"sine",0.34,36,0.06)},
   execFall:function(){noiseHit(0.75,0.4,220,"lowpass");tone(72,1.1,"sine",0.32,34,0.05);
     noiseHit(0.3,0.16,1900,"highpass",0.12);tone(523,0.7,"triangle",0.06,196,0.2)},
+  coin:function(){[2093,2637,3520].forEach(function(f,i){tone(f,0.28,"sine",0.09/(i+1),null,i*0.03)});noiseHit(0.08,0.06,4200,"highpass")},
+  incense:function(){tone(1046,1.6,"sine",0.16);tone(1568,1.2,"sine",0.08,null,0.05);tone(523,2,"triangle",0.08,null,0.1)},
+  huntWarn:function(){tone(98,1.8,"sine",0.22,92);tone(147,1.5,"sine",0.1,null,0.05);noiseHit(0.8,0.08,500,"bandpass",0.1)},
+  huntStart:function(){tone(98,2.4,"sine",0.3,90);tone(196,2,"sine",0.14,null,0.04);tone(1400,0.9,"sawtooth",0.06,380,0.05);noiseHit(0.9,0.16,900,"bandpass")},
   execWhisper:function(){noiseHit(1.5,0.2,1750,"bandpass");noiseHit(1.2,0.15,2350,"bandpass",0.4);
     tone(659,1.6,"sine",0.035,440,0.25)}
 };
@@ -1471,11 +1562,23 @@ function plaqueTex(text){
 }
 
 /* ================= 场景基础 ================= */
+var MAPS=[
+  {name:"林家老宅",cols:12,rows:9,loops:13,props:26,doors:8,plaque:"林氏宗祠",bias:null},
+  {name:"义庄停尸院",cols:14,rows:10,loops:10,props:34,doors:7,plaque:"义 庄",bias:["coffin","coffin","decoy","altar","jars","coffin","wardrobe","decoy","table","screen"]},
+  {name:"纸扎铺后院",cols:11,rows:11,loops:20,props:32,doors:10,plaque:"陈记纸扎",bias:["decoy","decoy","screen","decoy","table","jars","wardrobe","sedan","vanity","decoy"]},
+  {name:"宗祠夜雨",cols:15,rows:9,loops:16,props:30,doors:12,plaque:"林氏宗祠",bias:["altar","wardrobe","screen","table","wardrobe","coffin","decoy","bed","vanity","jars"]}
+];
+var CUR_MAP=MAPS[0],SPAWN_C=5;
 var COLS=12,ROWS=9,CELL=5,WALL_H=3.7;
+function makeSeedForMap(sel){
+  var id=(sel==null||sel<0)?Math.floor(Math.random()*MAPS.length):sel%MAPS.length;
+  return id*100000000+Math.floor(Math.random()*100000000);
+}
 var renderer,scene,cam1,cam2,clock;
 var world=null;            // 每局重建的组
 var colliders=[],propColliders=[],lanterns=[],decoys=[],pickups=[],charms=[],beams=[];
 var doors=[],hideSpots=[],notePickups=[],oilPickups=[],noiseZones=[],fogPlanes=[],mirrorFaces=[],smokePuffs=[],ripples=[];
+var coinPiles=[],incenseBurners=[],coinFx=[];
 var substitutePickup=null,rainObj=null,cloudSprites=[],ambientLightRef=null,hemiRef=null;
 var gateDoors=null,gateOpen=false,gateAnim=0,gatePos=null;
 var playerLight,playerLantern,ghostLight,moonLight;
@@ -1490,7 +1593,7 @@ function cellAt(x,z){
 function genMaze(rng){
   var cells=[],c,r;
   for(r=0;r<ROWS;r++){cells.push([]);for(c=0;c<COLS;c++)cells[r].push({c:c,r:r,vis:false,w:[true,true,true,true]})}
-  var stack=[cells[ROWS-1][5]];stack[0].vis=true;
+  var stack=[cells[ROWS-1][SPAWN_C]];stack[0].vis=true;
   var DIRS=[[0,-1,0],[1,0,1],[0,1,2],[-1,0,3]],OPP=[2,3,0,1];
   while(stack.length){
     var cur=stack[stack.length-1],opts=[];
@@ -1502,7 +1605,7 @@ function genMaze(rng){
     cur.w[d]=false;nxt.w[OPP[d]]=false;nxt.vis=true;stack.push(nxt);
   }
   // 打通一些环路，避免死胡同太多
-  for(var k=0;k<13;k++){
+  for(var k=0;k<CUR_MAP.loops;k++){
     c=1+Math.floor(rng()*(COLS-2));r=1+Math.floor(rng()*(ROWS-2));
     var dd=Math.floor(rng()*4),nc2=c+DIRS[dd][0],nr2=r+DIRS[dd][1];
     if(nc2>=0&&nc2<COLS&&nr2>=0&&nr2<ROWS){cells[r][c].w[dd]=false;cells[nr2][nc2].w[OPP[dd]]=false}
@@ -2117,11 +2220,14 @@ var COUPLETS=[["夜半敲门莫应声","纸人抬轿入空宅"],["红烛照影�
   ["生人勿近灵堂路","死者长眠老宅中"],["灯笼高挂迎客到","纸钱满地送君行"]];
 function buildWorld(newSeed){
   seed=newSeed;
+  CUR_MAP=MAPS[Math.floor(Math.abs(seed)/100000000)%MAPS.length];
+  COLS=CUR_MAP.cols;ROWS=CUR_MAP.rows;SPAWN_C=Math.floor((COLS-1)/2);
   var rng=mulberry(seed);
   if(world){scene.remove(world)}
   world=new THREE.Group();scene.add(world);
   colliders=[];propColliders=[];lanterns=[];decoys=[];pickups=[];charms=[];beams=[];
   doors=[];hideSpots=[];notePickups=[];oilPickups=[];noiseZones=[];fogPlanes=[];mirrorFaces=[];smokePuffs=[];ripples=[];
+  coinFx.forEach(function(fx){scene.remove(fx.m)});coinPiles=[];incenseBurners=[];coinFx=[];
   substitutePickup=null;
   gateOpen=false;gateAnim=0;
   maze=genMaze(rng);
@@ -2130,7 +2236,7 @@ function buildWorld(newSeed){
   var floor=new THREE.Mesh(new THREE.PlaneGeometry(W+70,H+70),MAT.floor);
   floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;world.add(floor);
   // 庭院石板路（出生点到大门）
-  var spawn=cellCenter(5,ROWS-1);
+  var spawn=cellCenter(SPAWN_C,ROWS-1);
   // 墙体
   var wallSegs=[]; // {x,z,horiz}
   function addWall(x,z,horiz,isGate){
@@ -2213,7 +2319,7 @@ function buildWorld(newSeed){
     var ctr=cellCenter(c,r),cell=maze[r][c];
     if(cell.w[0])addWall(ctr.x,ctr.z-CELL/2,true,false);
     if(cell.w[3])addWall(ctr.x-CELL/2,ctr.z,false,false);
-    if(r===ROWS-1&&cell.w[2])addWall(ctr.x,ctr.z+CELL/2,true,c===5);
+    if(r===ROWS-1&&cell.w[2])addWall(ctr.x,ctr.z+CELL/2,true,c===SPAWN_C);
     if(c===COLS-1&&cell.w[1])addWall(ctr.x+CELL/2,ctr.z,false,false);
   }
   // 朱漆大门（南墙中央）
@@ -2244,16 +2350,17 @@ function buildWorld(newSeed){
     lanterns.push(entry);
   }
   // 道具陈设
-  var distFromSpawn=bfsDist(5,ROWS-1);
+  var distFromSpawn=bfsDist(SPAWN_C,ROWS-1);
   var propTypes=["coffin","altar","jars","wardrobe","screen","table","decoy","decoy","jars","coffin",
     "wardrobe","sedan","vanity","vat","bed","wardrobe","screen","table"];
+  if(CUR_MAP.bias)propTypes=CUR_MAP.bias;
   var usedCells={};
-  usedCells[(ROWS-1)*COLS+5]=1;usedCells[5]=1;
+  usedCells[(ROWS-1)*COLS+SPAWN_C]=1;usedCells[SPAWN_C]=1;
   var shuffled=[];
   for(var sr=0;sr<ROWS;sr++)for(var sc=0;sc<COLS;sc++)shuffled.push([sc,sr]);
   shuffled.sort(function(){return rng()-0.5});
   var propCount=0;
-  for(var si=0;si<shuffled.length&&propCount<26;si++){
+  for(var si=0;si<shuffled.length&&propCount<CUR_MAP.props;si++){
     var pc2=shuffled[si][0],pr2=shuffled[si][1];
     if(usedCells[pr2*COLS+pc2])continue;
     if(rng()<0.5)continue;
@@ -2305,24 +2412,24 @@ function buildWorld(newSeed){
     usedCells[pr2*COLS+pc2]=1;propCount++;
   }
   // 中央古井
-  var wellC=cellCenter(6,4);
+  var wellC=cellCenter(Math.floor(COLS/2),Math.floor(ROWS/2));
   var well=makeWell();well.position.set(wellC.x,0,wellC.z);world.add(well);
   var wellBlob=new THREE.Mesh(new THREE.PlaneGeometry(3,3),MAT.blob);
   wellBlob.rotation.x=-Math.PI/2;wellBlob.position.set(wellC.x,0.021,wellC.z);
   wellBlob.renderOrder=1;world.add(wellBlob);
   propColliders.push({x:wellC.x,z:wellC.z,r:1.05});
   // 灵堂主祭台（鬼的出生点）
-  var altarC=cellCenter(5,0);
+  var altarC=cellCenter(SPAWN_C,0);
   var mainAltar=makeAltar();mainAltar.scale.setScalar(1.35);
   mainAltar.position.set(altarC.x,0,altarC.z-1.5);world.add(mainAltar);
   propColliders.push({x:altarC.x,z:altarC.z-1.5,r:1.35});
   var plaque=new THREE.Mesh(new THREE.PlaneGeometry(3.4,0.85),
-    new THREE.MeshStandardMaterial({map:plaqueTex("林氏宗祠"),roughness:0.85}));
+    new THREE.MeshStandardMaterial({map:plaqueTex(CUR_MAP.plaque),roughness:0.85}));
   plaque.position.set(altarC.x,3.0,altarC.z-CELL/2+0.32);world.add(plaque);
   // 五道镇宅符：放在离出生点最远且彼此分散的格子
   var cand=[];
   for(var tr=0;tr<ROWS;tr++)for(var tc=0;tc<COLS;tc++){
-    if(tc===5&&tr===ROWS-1)continue;
+    if(tc===SPAWN_C&&tr===ROWS-1)continue;
     cand.push({c:tc,r:tr,d:distFromSpawn[tr*COLS+tc]||0});
   }
   cand.sort(function(a,b){return b.d-a.d});
@@ -2373,7 +2480,7 @@ function buildWorld(newSeed){
   }
   doorCands.sort(function(){return rng()-0.5});
   var doorPlaced=0;
-  for(var di=0;di<doorCands.length&&doorPlaced<8;di++){
+  for(var di=0;di<doorCands.length&&doorPlaced<CUR_MAP.doors;di++){
     var dcd=doorCands[di];
     var dDist=distFromSpawn[dcd.r*COLS+dcd.c]||0;
     if(dDist<3)continue;
@@ -2445,6 +2552,38 @@ function buildWorld(newSeed){
     world.add(sg2);
     substitutePickup={g:sg2,x:sp.x-1.1,z:sp.z-1.1,taken:false,phase:rng()*9};
   }
+
+  /* ---- 新玩法：铜钱堆（投币引鬼） / 香炉（点香回理智） ---- */
+  [cand[3],cand[10],cand[16],cand[22]].forEach(function(ch){
+    if(!ch)return;var p=cellCenter(ch.c,ch.r);
+    var cx=p.x-1.3,cz=p.z+1.1,g=new THREE.Group();g.position.set(cx,0,cz);
+    for(var i=0;i<7;i++){
+      var coin=cyl(g,0.17,0.17,0.035,MAT.gold,(rng()-0.5)*0.3,0.05+i*0.04,(rng()-0.5)*0.3,16);
+      coin.rotation.y=rng()*3;
+    }
+    var glow=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX.paper,color:0xe8c85a,transparent:true,
+      opacity:0.2,depthWrite:false,blending:THREE.AdditiveBlending}));
+    glow.scale.set(0.85,0.85,1);glow.position.y=0.45;g.add(glow);
+    world.add(g);
+    coinPiles.push({g:g,x:cx,z:cz,taken:false,phase:rng()*9});
+  });
+  [cand[7],cand[15],cand[23]].forEach(function(ch){
+    if(!ch)return;var p=cellCenter(ch.c,ch.r);
+    var bx=p.x+1.35,bz=p.z-1.15,g=new THREE.Group();g.position.set(bx,0,bz);
+    var bronze=new THREE.MeshStandardMaterial({color:0x6e5626,metalness:0.55,roughness:0.5});
+    cyl(g,0.34,0.22,0.5,bronze,0,0.25,0,14);
+    cyl(g,0.42,0.36,0.16,bronze,0,0.56,0,14);
+    for(var i=0;i<3;i++){
+      var stick=cyl(g,0.016,0.016,0.7,new THREE.MeshStandardMaterial({color:0x8e2f30,roughness:0.8}),(i-1)*0.11,0.9,0,5);
+      stick.rotation.z=(i-1)*0.14;
+    }
+    var glow=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX.paper,color:0xffb84a,transparent:true,
+      opacity:0.26,depthWrite:false,blending:THREE.AdditiveBlending}));
+    glow.scale.set(1.05,1.05,1);glow.position.y=1.15;g.add(glow);
+    world.add(g);
+    propColliders.push({x:bx,z:bz,r:0.55});
+    incenseBurners.push({g:g,x:bx,z:bz,used:false,glow:glow});
+  });
   /* ---- 地面真实感：积水 / 碎瓦纸钱（踩响） / 杂草 / 地雾 ---- */
   for(var pu=0;pu<26;pu++){
     var pcx=(rng()-0.5)*(W+22),pcz=(rng()-0.5)*(H+22);
@@ -2845,13 +2984,14 @@ function onResize(){
 var qualityStep=0;
 var SETTINGS={sens:1,rain:true,grain:true,quality:0}; // quality 0自动 1高 2低
 var G={
-  state:"title",mode:"single",diff:1,
+  state:"title",mode:"single",diff:1,mapSel:-1,
   talis:0,stunCharms:2,stamina:100,time:0,best:null,
   lampOn:true,shake:0,heartT:0,stepT:0,hintT:0,caughtT:0,execStage:0,execYaw:0,execPitch:0,
   sanity:100,oil:100,notesFound:0,substitute:0,reading:false,
   spotted:0,stunsUsed:0,hides:0,doorsUsed:0,noiseLevel:0,exhausted:false,
   regenDelay:0,breathT:0,eventT:26,stalkCd:34,panicT:0,invulnT:0,
-  lightningT:16,flashT:0,rustleT:0,mapBig:false,explored:{},lastCellKey:""
+  lightningT:16,flashT:0,rustleT:0,mapBig:false,explored:{},lastCellKey:"",
+  coins:3,coinCd:0,coinsThrown:0,incenseUsed:0,hunt:0,huntCd:75,huntWarned:false
 };
 var P={x:0,z:0,yaw:0,pitch:0,crouch:false,sprinting:false,moving:false,bob:0,speedNow:0,
        hidden:false,hideSpot:null,seenHiding:false,returnX:0,returnZ:0};
@@ -2872,19 +3012,19 @@ var NOTES=[
   {title:"残信 · 其六",meta:"林家老宅 · 灵堂供桌下",body:"后来进来的人，听我说：符集齐五道，朱漆大门就开。它听得见脚步，看得见灯火，踩着碎瓦它就来。躲进衣柜别出声，关上门能挡它一阵。灯油省着用，理智别散——散了，你就听见它在你耳边说话了。"}
 ];
 function resetPositions(){
-  var s=cellCenter(5,ROWS-1);
+  var s=cellCenter(SPAWN_C,ROWS-1);
   P.x=s.x;P.z=s.z+1.2;P.pitch=0;P.crouch=false;P.bob=0;P.hidden=false;P.hideSpot=null;P.seenHiding=false;
-  var spawnCell=maze?maze[ROWS-1][5]:null;
+  var spawnCell=maze?maze[ROWS-1][SPAWN_C]:null;
   P.yaw=0;
   if(spawnCell){
     if(!spawnCell.w[0])P.yaw=0;
     else if(!spawnCell.w[1])P.yaw=-Math.PI/2;
     else if(!spawnCell.w[3])P.yaw=Math.PI/2;
   }
-  var a=cellCenter(5,0);
+  var a=cellCenter(SPAWN_C,0);
   GH.x=a.x;GH.z=a.z+0.6;GH.state="patrol";GH.path=null;
   GH.camYaw=Math.PI;
-  var altarCell=maze?maze[0][5]:null;
+  var altarCell=maze?maze[0][SPAWN_C]:null;
   if(altarCell){
     if(!altarCell.w[2])GH.camYaw=Math.PI;
     else if(!altarCell.w[1])GH.camYaw=-Math.PI/2;
@@ -2900,6 +3040,9 @@ function resetWorldState(){
   notePickups.forEach(function(n){n.taken=false;n.g.visible=true});
   oilPickups.forEach(function(o){o.taken=false;o.g.visible=true});
   if(substitutePickup){substitutePickup.taken=false;substitutePickup.g.visible=true}
+  coinPiles.forEach(function(o){o.taken=false;o.g.visible=true});
+  incenseBurners.forEach(function(o){o.used=false;if(o.glow)o.glow.visible=true});
+  coinFx.forEach(function(fx){scene.remove(fx.m)});coinFx=[];
   doors.forEach(function(d){d.open=false;d.anim=0;d.hinge.rotation.y=0;d.col.disabled=false;d.cool=0;d.rattleT=0});
   $("slats").style.opacity=0;
   $("noteOverlay").classList.add("hidden");
@@ -2913,12 +3056,15 @@ function resetWorldState(){
 function startGame(){
   if(!scene)return;
   initAudio();clearExecution();
+  if(window.__mpBuilt)window.__mpBuilt=0;
+  else if(!(window.MP&&MP.started))buildWorld(makeSeedForMap(G.mapSel));
   resetWorldState();
   resetPositions();
   G.state="playing";G.talis=0;G.stunCharms=DIFFS[G.diff].stun;G.stamina=100;G.time=0;
   G.lampOn=true;G.shake=0;G.sanity=100;G.oil=100;G.notesFound=0;G.substitute=0;
   G.reading=false;G.spotted=0;G.stunsUsed=0;G.hides=0;G.doorsUsed=0;
   G.exhausted=false;G.panicT=0;G.invulnT=0;G.eventT=24+Math.random()*14;
+  G.coins=3;G.coinCd=0;G.coinsThrown=0;G.incenseUsed=0;G.hunt=0;G.huntCd=70+Math.random()*25;G.huntWarned=false;
   G.stalkCd=36+Math.random()*22;G.explored={};G.lastCellKey="";G.mapBig=false;
   $("mapWrap").classList.remove("big");
   playerLight.visible=true;playerLantern.visible=true;
@@ -2941,7 +3087,8 @@ function startGame(){
   $("touch").classList.toggle("hidden",!(IS_TOUCH&&!duo));
   $("cross").style.left=duo?"25%":"50%";
   buildTaliHud();updateItems();updateObjective();
-  showHint(duo?"壹号逃生 · 贰号扮鬼，抓住他！":"集齐五道镇宅符，逃出大门",3.2);
+  var mt=document.querySelector(".mapTitle");if(mt)mt.textContent=CUR_MAP.name;
+  showHint(duo?"壹号逃生 · 贰号扮鬼，抓住他！":CUR_MAP.name+" · 集齐五道镇宅符，逃出大门",3.2);
   onResize();
   if(!IS_TOUCH)lockPointer();
 }
@@ -2953,7 +3100,7 @@ function buildTaliHud(){
   }
 }
 function updateItems(){
-  $("items").innerHTML="定身符 <b>× "+G.stunCharms+"</b>"+(IS_TOUCH?"":"（Q）")+
+  $("items").innerHTML="定身符 <b>× "+G.stunCharms+"</b>"+(IS_TOUCH?"":"（Q）")+" · 铜钱 <b>× "+G.coins+"</b>"+(IS_TOUCH?"":"（R投币引鬼）")+
     " · 残信 <b>"+G.notesFound+" / 6</b>"+
     (G.substitute>0?"<br>替身纸人 <b>护身中</b>":"")+
     "<br>灯笼 <b>"+(G.lampOn?"燃":"熄")+"</b>"+(IS_TOUCH?"":"（F）");
@@ -3032,7 +3179,7 @@ function endGame(win,byGhost){
     -Math.round(G.time)*1-G.spotted*45+G.diff*220;
   var rank=!win?"—":(score>=1750?"S · 全身而退":score>=1450?"A · 惊魂未定":score>=1150?"B · 狼狈逃生":"C · 命悬一线");
   $("endStats").innerHTML="用时 "+mm+" 分 "+(ss<10?"0":"")+ss+" 秒 · 镇宅符 "+G.talis+" / 5 · 难度 "+DIFFS[G.diff].label+
-    "<br>残信 "+G.notesFound+" / 6 · 被发现 "+G.spotted+" 次 · 躲藏 "+G.hides+" 次 · 定身符 "+G.stunsUsed+" 次"+
+    "<br>地图 "+CUR_MAP.name+" · 残信 "+G.notesFound+" / 6 · 被发现 "+G.spotted+" 次 · 躲藏 "+G.hides+" 次 · 定身符 "+G.stunsUsed+" 次 · 投币 "+G.coinsThrown+" · 点香 "+G.incenseUsed+" 次"+
     "<br>理智余 "+Math.round(G.sanity)+" · 评级 <b style='color:#e8c85a'>"+rank+"</b>"+
     (G.best?"<br>本局最佳逃生 "+Math.floor(G.best/60)+" 分 "+(Math.floor(G.best%60)<10?"0":"")+Math.floor(G.best%60)+" 秒":"");
   setTimeout(function(){
@@ -3087,6 +3234,7 @@ document.addEventListener("keydown",function(e){
     if(e.code==="KeyE"||e.code==="Escape"||e.code==="Space")closeNote();
   }else if(G.state==="playing"){
     if(e.code==="KeyQ")useStun();
+    if(e.code==="KeyR")throwCoin();
     if(e.code==="KeyF")toggleLamp();
     if(e.code==="KeyE")interact();
     if(e.code==="KeyM")toggleMap();
@@ -3171,6 +3319,10 @@ function nearestInteract(){
     if(dd<5.3&&dd<bestD){bestD=dd;best={kind:"door",obj:d,
       label:(IS_TOUCH?"":"E · ")+(d.open?"关门断后":"推开木门")}}
   });
+  incenseBurners.forEach(function(b){
+    if(b.used)return;var dd=dist2(P.x,P.z,b.x,b.z);
+    if(dd<4.6&&dd<bestD){bestD=dd;best={kind:"incense",obj:b,label:(IS_TOUCH?"":"E · ")+"点香稳神"}}
+  });
   hideSpots.forEach(function(h){
     var dd=dist2(P.x,P.z,h.frontX,h.frontZ);
     if(dd<4.8&&dd<bestD){bestD=dd;best={kind:"hide",obj:h,label:(IS_TOUCH?"":"E · ")+"躲进衣柜"}}
@@ -3198,6 +3350,13 @@ function interact(){
   }else if(it.kind==="unhide"){
     P.hidden=false;P.x=P.returnX;P.z=P.returnZ;P.seenHiding=false;
     $("slats").style.opacity=0;SFX.creak();
+  }else if(it.kind==="incense"){
+    var b=it.obj;b.used=true;if(b.glow)b.glow.visible=false;G.incenseUsed++;
+    G.sanity=clamp(G.sanity+35,0,100);G.oil=clamp(G.oil+15,0,100);
+    SFX.incense();updateItems();
+    showHint("香烟袅袅，理智回稳——但烟会引它来",2.8);
+    if(!(window.MP&&MP.started&&!MP.isHost))attractGhost(b.x,b.z,15);
+    if(window.__mpIncense)__mpIncense(incenseBurners.indexOf(b));
   }else if(it.kind==="note"){
     var n=it.obj;n.taken=true;n.g.visible=false;G.notesFound++;
     updateItems();SFX.note();
@@ -3213,6 +3372,18 @@ function closeNote(){
   G.reading=false;
   $("noteOverlay").classList.add("hidden");
   if(G.notesFound>=6)showHint("六页残信齐了——林家的事，你都知道了",3);
+}
+
+function throwCoin(){
+  if(G.state!=="playing"||G.reading||P.hidden||G.coinCd>0)return;
+  if(G.coins<=0){showHint("铜钱用完了，去寻钱堆",2);return}
+  G.coins--;G.coinsThrown++;G.coinCd=0.8;updateItems();
+  var tx=clamp(P.x-Math.sin(P.yaw)*7,-COLS*CELL/2+1,COLS*CELL/2-1);
+  var tz=clamp(P.z-Math.cos(P.yaw)*7,-ROWS*CELL/2+1,ROWS*CELL/2-1);
+  var m=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.16,0.035,18),MAT.gold);
+  m.position.set(P.x,1.45,P.z);scene.add(m);
+  coinFx.push({m:m,t:0,x0:P.x,z0:P.z,x1:tx,z1:tz,landed:false});
+  showHint("铜钱落地——声东击西",1.8);
 }
 function attractGhost(x,z,radius){
   if(G.mode!=="single"||GH.stunT>0||GH.state==="chase")return;
@@ -3272,12 +3443,23 @@ function setupTouch(){
   holdBtn("btnLamp",function(){toggleLamp()});
   holdBtn("btnMap",function(){toggleMap()});
   holdBtn("btnAct",function(){if(G.reading)closeNote();else interact()});
+  holdBtn("btnCoin",function(){throwCoin()});
 }
 
 /* ================= 玩法更新 ================= */
 var gateHintCd=0;
 function updatePlayer(dt){
   if(G.invulnT>0)G.invulnT-=dt;
+  if(G.coinCd>0)G.coinCd-=dt;
+  if(G.hunt>0){
+    G.hunt-=dt;
+    if(G.hunt<=0){G.huntCd=78+Math.random()*34;G.huntWarned=false;showHint("猎杀时刻过去了……",2.4)}
+  }else{
+    G.huntCd-=dt;
+    if(G.huntCd<=5&&!G.huntWarned){G.huntWarned=true;SFX.huntWarn();showHint("灯火在抖——猎杀时刻要来了，躲好！",3)}
+    if(G.huntCd<=0){G.hunt=12;SFX.huntStart();G.shake=Math.max(G.shake,0.5);
+      showHint("猎 杀 时 刻 · 它更快了，熄灯躲藏！",3.4)}
+  }
   // 灯油
   if(G.lampOn){
     G.oil=Math.max(0,G.oil-dt*(100/260)*DIFFS[G.diff].oil);
@@ -3375,6 +3557,13 @@ function updatePlayer(dt){
       SFX.oil();showHint("拾得桐油，灯油 +48"+(G.lampOn?"":"（按 F 点灯）"),2.2);
     }
   });
+  coinPiles.forEach(function(o){
+    if(o.taken)return;
+    if(dist2(P.x,P.z,o.x,o.z)<1.8){
+      o.taken=true;o.g.visible=false;G.coins=Math.min(5,G.coins+2);
+      SFX.coin();updateItems();showHint("拾得铜钱，投币引鬼 +2（共 "+G.coins+"）",2.2);
+    }
+  });
   if(substitutePickup&&!substitutePickup.taken&&
      dist2(P.x,P.z,substitutePickup.x,substitutePickup.z)<2.0){
     substitutePickup.taken=true;substitutePickup.g.visible=false;G.substitute=1;
@@ -3398,6 +3587,7 @@ function updateSanity(dt){
   var drain=0;
   if(d<13)drain+=(13-d)*0.34;
   if(GH.state==="chase")drain+=1.5;
+  if(G.hunt>0)drain+=0.8;
   if(!G.lampOn)drain+=0.85;
   if(P.hidden)drain+=0.5;
   // 直视纸人
@@ -3431,7 +3621,7 @@ function updatePrompt(){
     el.textContent=txt;
     el.classList.toggle("show",!!txt);
     if(IS_TOUCH)$("btnAct").textContent=it?(it.kind==="door"?(it.obj.open?"关门":"开门"):
-      it.kind==="hide"?"躲藏":it.kind==="unhide"?"出来":"读信"):"互动";
+      it.kind==="hide"?"躲藏":it.kind==="unhide"?"出来":it.kind==="incense"?"点香":"读信"):"互动";
   }
 }
 function openGate(){
@@ -3443,6 +3633,7 @@ function ghostSpeed(){
   if(GH.dashT>0)return 9.2;
   if(GH.windupT>0)return 0.4;
   var base=DIFFS[G.diff].ghost+G.talis*0.13+(G.talis>=5?0.22:0);
+  if(G.hunt>0)base*=1.18;
   if(GH.state==="patrol")return base*0.62;
   if(GH.state==="search"||GH.state==="investigate")return base*0.87;
   if(GH.state==="stalk")return 0;
@@ -3664,7 +3855,7 @@ function updateGhostHuman(dt){
   if(keys.ArrowUp)fwd+=1;if(keys.ArrowDown)fwd-=1;
   if(keys.Comma)str-=1;if(keys.Period)str+=1;
   GH.lungeCd-=dt;
-  var sp=3.85;
+  var sp=3.85*((typeof G!=="undefined"&&G.hunt>0)?1.12:1);
   if(GH.lungeT>0){GH.lungeT-=dt;sp=8.2;fwd=1;str=0}
   var dirX=-Math.sin(GH.camYaw),dirZ=-Math.cos(GH.camYaw);
   var rightX=Math.cos(GH.camYaw),rightZ=-Math.sin(GH.camYaw);
@@ -3713,7 +3904,7 @@ function animateWorld(dt){
     L.g.rotation.z=Math.sin(t*1.3+L.phase)*(REDUCED?0.02:0.09);
     L.g.rotation.x=Math.cos(t*1.1+L.phase)*0.06;
     var flick=0.88+Math.sin(t*11+L.phase*7)*0.07+Math.sin(t*23+L.phase)*0.05;
-    if(L.light)L.light.intensity=27*flick;
+    if(L.light)L.light.intensity=27*flick*((typeof G!=="undefined"&&G.hunt>0)?0.32+Math.random()*0.25:1);
     if(L.g.userData.glow)L.g.userData.glow.material.opacity=0.15*flick+0.03;
   });
   pickups.forEach(function(pk){
@@ -3726,6 +3917,18 @@ function animateWorld(dt){
     ch.g.rotation.y=t*1.8+ch.phase;
     ch.g.position.y=0.85+Math.sin(t*2.4+ch.phase)*0.1;
   });
+  for(var cfi=coinFx.length-1;cfi>=0;cfi--){
+    var fx=coinFx[cfi];fx.t+=dt;
+    var u=Math.min(1,fx.t/0.55);
+    fx.m.position.set(lerp(fx.x0,fx.x1,u),1.45+Math.sin(u*Math.PI)*1.1-u*1.4,lerp(fx.z0,fx.z1,u));
+    fx.m.rotation.x+=dt*14;fx.m.rotation.z+=dt*9;
+    if(u>=1&&!fx.landed){
+      fx.landed=true;SFX.coin();
+      if(!(window.MP&&MP.started&&!MP.isHost))attractGhost(fx.x1,fx.z1,26);
+      if(window.__mpLure)__mpLure(fx.x1,fx.z1);
+    }
+    if(fx.t>1.5){scene.remove(fx.m);coinFx.splice(cfi,1)}
+  }
   decoys.forEach(function(d){
     var dd=Math.sqrt(dist2(P.x,P.z,d.g.position.x,d.g.position.z));
     if(dd<11&&G.state==="playing"){
@@ -3877,7 +4080,7 @@ function animateWorld(dt){
       if(ev<0.3){SFX.cry();showHint("远处有哭声……",2.2)}
       else if(ev<0.55){SFX.creak();showHint("头顶的梁在响",2)}
       else if(ev<0.8){
-        var wellC2=cellCenter(6,4);
+        var wellC2=cellCenter(Math.floor(COLS/2),Math.floor(ROWS/2));
         if(dist2(P.x,P.z,wellC2.x,wellC2.z)<130){SFX.wellEcho();showHint("井底传来回声",2.2)}
         else SFX.whisperPan(0.12);
       }else{
@@ -3964,7 +4167,7 @@ function animateWorld(dt){
 }
 function updateCamera(dt){
   if(G.state==="title"){
-    var s=cellCenter(5,ROWS-1);
+    var s=cellCenter(SPAWN_C,ROWS-1);
     var pan=Math.sin(elapsed*0.13)*0.16;
     cam1.position.set(s.x+Math.sin(elapsed*0.09)*0.7,1.72+Math.sin(elapsed*0.45)*0.05,s.z+CELL/2+6.3);
     cam1.rotation.order="YXZ";
@@ -4230,6 +4433,14 @@ function wireUi(){
       b.classList.add("sel");initAudio();
     });
   });
+  var mapBtns=document.querySelectorAll(".mapBtn");
+  mapBtns.forEach(function(b){
+    b.addEventListener("click",function(){
+      G.mapSel=parseInt(b.getAttribute("data-map"),10);
+      mapBtns.forEach(function(x){x.classList.remove("sel")});
+      b.classList.add("sel");initAudio();
+    });
+  });
   $("startBtn").addEventListener("click",startGame);
   $("againBtn").addEventListener("click",startGame);
   $("menuBtn").addEventListener("click",toMenu);
@@ -4461,6 +4672,13 @@ function hostOnData(conn,raw){
     applyTaken(m.taken);
   }else if(m.t==="doors"){
     applyDoors(m.doors);
+  }else if(m.t==="lure"){
+    if(MP.ghostId&&MP.conns[MP.ghostId])sendTo(MP.conns[MP.ghostId],{t:"lureHint",x:m.x,z:m.z});
+    else if(window.attractGhost)attractGhost(m.x,m.z,26);
+  }else if(m.t==="incense"){
+    applyIncense([m.i]);
+    if(window.attractGhost&&window.incenseBurners&&incenseBurners[m.i])
+      attractGhost(incenseBurners[m.i].x,incenseBurners[m.i].z,15);
   }else if(m.t==="stun"){
     if(window.GH){GH.stunT=Math.max(GH.stunT||0,3.6);GH.state="stunned";GH.dashT=0;GH.windupT=0;GH.grabT=0;
       if(window.spawnStunFx)spawnStunFx();}
@@ -4489,6 +4707,9 @@ function clientOnData(raw){
   }else if(m.t==="end"){
     MP.dead[m.id]=m.result;refreshLobby();
     if(window.showHint&&MP.players[m.id])showHint(MP.players[m.id].name+(m.result==="escaped"?" 逃出去了！":" 被纸人抓住了"),3);
+  }else if(m.t==="lureHint"){
+    if(window.showHint)showHint("远处有铜钱落地声……",2.4);
+    if(window.SFX)SFX.coin();
   }else if(m.t==="alldone"){
     if(window.showHint)showHint(m.text,5);status(m.text);
   }
@@ -4517,15 +4738,31 @@ function applySnap(m){
     GH.stunT=m.ghost.stunT||0;
     if(m.ghost.stunT>0)GH.state="stunned";else if(GH.state==="stunned")GH.state="chase";
   }
-  applyTaken(m.taken);applyDoors(m.doors);
+  applyTaken(m.taken);applyDoors(m.doors);applyIncense(m.incense);
   if(m.dead)MP.dead=m.dead;
   refreshLobby();
 }
 
+
+/* 新玩法联机钩子：投币引鬼 / 点香同步 */
+window.__mpLure=function(x,z){
+  if(!MP.started)return;
+  if(MP.isHost){if(MP.ghostId&&MP.conns[MP.ghostId])sendTo(MP.conns[MP.ghostId],{t:"lureHint",x:x,z:z})}
+  else if(MP.hostConn)sendTo(MP.hostConn,{t:"lure",x:x,z:z});
+};
+window.__mpIncense=function(i){
+  if(!MP.started||MP.isHost)return;
+  if(MP.hostConn)sendTo(MP.hostConn,{t:"incense",i:i});
+};
+function applyIncense(list){
+  if(!window.incenseBurners||!list)return;
+  list.forEach(function(i){var b=incenseBurners[i];
+    if(b&&!b.used){b.used=true;if(b.glow)b.glow.visible=false}});
+}
 /* ---------- 开局 ---------- */
 $("mpStart").onclick=function(){
   if(!MP.isHost)return;
-  MP.seed=(Math.random()*1e9)|0;
+  MP.seed=makeSeedForMap(G.mapSel);
   MP.ghostId=null;
   Object.keys(MP.players).forEach(function(id){if(MP.players[id].role==="ghost")MP.ghostId=id});
   broadcast({t:"start",seed:MP.seed,diff:G.diff,players:MP.players,ghostId:MP.ghostId});
@@ -4536,6 +4773,7 @@ function beginLocal(seed,diff,ghostId){
   panel.style.display="none";chip.style.display="block";
   G.mode="single";G.diff=diff;
   if(window.buildWorld)buildWorld(seed);
+  window.__mpBuilt=1;
   startGame();
   var ids=Object.keys(MP.players),idx=ids.indexOf(MP.myId);
   if(MP.role==="escape"&&idx>0){P.x+=(idx%3-1)*1.3;P.z+=(Math.floor(idx/3))*1.1}
@@ -4676,6 +4914,7 @@ setInterval(function(){
       ghost:window.GH?{x:GH.x,z:GH.z,yaw:GH.camYaw||0,stunT:GH.stunT||0}:null,
       taken:takenIdx,
       doors:window.doors?doors.map(function(d){return d.open}):[],
+      incense:window.incenseBurners?incenseBurners.map(function(b,i){return b.used?i:-1}).filter(function(i){return i>=0}):[],
       dead:MP.dead});
   }
   syncBodies();
@@ -4685,7 +4924,8 @@ setInterval(function(){
 var note=document.querySelector(".netNote");
 if(note)note.innerHTML="<b>联机版：</b>左下角开房间，把5位房间码或邀请链接发给朋友，"+
   "手机电脑都能进同一座老宅（最多5人）。可选逃生者或纸人鬼——有人扮鬼真人追真人，"+
-  "没人扮鬼时AI纸人巡逻。单人/同屏双人照常可玩。";
+  "没人扮鬼时AI纸人巡逻。房主在标题页选地图（随机/老宅/义庄/纸扎铺/宗祠），全队进同一张图；"+
+  "投铜钱引鬼、点香回理智、猎杀时刻全队同步。单人/同屏双人照常可玩。";
 })();
 
 </script>
