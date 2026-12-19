@@ -344,13 +344,18 @@ function initAudio(){
   if(AC){if(AC.state==="suspended")AC.resume();return}
   try{
     AC=new (window.AudioContext||window.webkitAudioContext)();
-    masterGain=AC.createGain();masterGain.gain.value=muted?0:volumeLevel;masterGain.connect(AC.destination);
+    if(AC.state==="suspended")AC.resume();
+    masterGain=AC.createGain();masterGain.gain.value=muted?0:volumeLevel;
+    var comp=AC.createDynamicsCompressor();
+    comp.threshold.value=-18;comp.knee.value=24;comp.ratio.value=6;
+    comp.attack.value=0.004;comp.release.value=0.24;
+    masterGain.connect(comp);comp.connect(AC.destination);
     // 风声
     var len=AC.sampleRate*2,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0),last=0;
     for(var i=0;i<len;i++){var w=Math.random()*2-1;last=(last+0.02*w)/1.02;d[i]=last*3.2}
     var src=AC.createBufferSource();src.buffer=buf;src.loop=true;
     var f=AC.createBiquadFilter();f.type="bandpass";f.frequency.value=420;f.Q.value=0.6;
-    var g=AC.createGain();g.gain.value=0.16;
+    var g=AC.createGain();g.gain.value=0.07;
     src.connect(f);f.connect(g);g.connect(masterGain);src.start();
     var lfo=AC.createOscillator();lfo.frequency.value=0.07;
     var lg=AC.createGain();lg.gain.value=190;lfo.connect(lg);lg.connect(f.frequency);lfo.start();
@@ -361,7 +366,7 @@ function initAudio(){
     var rsrc=AC.createBufferSource();rsrc.buffer=rbuf;rsrc.loop=true;
     var rf=AC.createBiquadFilter();rf.type="highpass";rf.frequency.value=1400;
     var rf2=AC.createBiquadFilter();rf2.type="lowpass";rf2.frequency.value=6800;
-    rainGain=AC.createGain();rainGain.gain.value=(typeof SETTINGS!=="undefined"&&!SETTINGS.rain)?0:0.055;
+    rainGain=AC.createGain();rainGain.gain.value=(typeof SETTINGS!=="undefined"&&!SETTINGS.rain)?0:0.03;
     rsrc.connect(rf);rf.connect(rf2);rf2.connect(rainGain);rainGain.connect(masterGain);rsrc.start();
     startMusic();
   }catch(e){}
@@ -406,8 +411,10 @@ function ghostPan(){
 var musicGain=null,musicTimer=null,musicStep=0,musicNote=4;
 function startMusic(){
   if(musicTimer||!AC)return;
-  musicGain=AC.createGain();musicGain.gain.value=0.9;musicGain.connect(masterGain);
+  musicGain=AC.createGain();musicGain.gain.value=1.0;musicGain.connect(masterGain);
+  musicStep=-1;
   musicTimer=setInterval(musicTick,420);
+  musicTick(); /* 立刻出第一声，不等定时器 */
 }
 function mTone(freq,dur,vol,type,slide,delay,vib){
   if(!AC||muted||!musicGain)return;var t=AC.currentTime+(delay||0);
@@ -418,6 +425,7 @@ function mTone(freq,dur,vol,type,slide,delay,vib){
     vo.connect(vg);vg.connect(o.frequency);vo.start(t);vo.stop(t+dur+0.05)}
   f.type="lowpass";f.frequency.value=(type==="sawtooth")?1500:2600;
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||0.05,t+0.06);
+  g.gain.setValueAtTime(vol||0.05,t+Math.max(0.1,dur*0.55)); /* 持续发声，不再一响就衰减没 */
   g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
   o.connect(f);f.connect(g);g.connect(musicGain);o.start(t);o.stop(t+dur+0.05);
 }
@@ -460,7 +468,7 @@ function musicTick(){
   var evs=MUSIC_SCORE[loopStep];
   if(evs){
     var det=(typeof G!=="undefined"&&G.sanity<35)?0.982:0.994;
-    var volScale=playing?1:0.72;
+    var volScale=playing?3.4:2.6; /* 原来0.05的音量被雨声盖住，听不见 */
     evs.forEach(function(ev){
       mTone(ev[0]*det,ev[1],ev[2]*volScale,ev[3],ev[4]?ev[4]*det:null,0,5);
       mTone(ev[0]*2*det,ev[1]*0.7,ev[2]*0.32*volScale,"sine",null,0.03,4);
@@ -4453,7 +4461,9 @@ function wireUi(){
     if(masterGain)masterGain.gain.value=muted?0:volumeLevel;
     $("muteBtn").textContent=muted?"✕":"♪";
   });
-  document.addEventListener("pointerdown",function(){initAudio()},{once:true});
+  ["pointerdown","touchstart","click","keydown"].forEach(function(ev){
+    document.addEventListener(ev,function(){initAudio()},{passive:true});
+  }); /* 每次交互都尝试恢复音频，防止浏览器把AudioContext挂起后没声音 */
   $("noteOverlay").addEventListener("click",function(){if(G.reading)closeNote()});
   $("sensRange").addEventListener("input",function(){
     SETTINGS.sens=parseInt(this.value,10)/100;
@@ -4469,7 +4479,7 @@ function wireUi(){
     SETTINGS.rain=!SETTINGS.rain;
     this.classList.toggle("on",SETTINGS.rain);
     initAudio();
-    if(rainGain)rainGain.gain.value=SETTINGS.rain?0.055:0;
+    if(rainGain)rainGain.gain.value=SETTINGS.rain?0.03:0;
     if(rainObj)rainObj.visible=SETTINGS.rain;
   });
   $("grainBtn").addEventListener("click",function(){
