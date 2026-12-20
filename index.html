@@ -3636,6 +3636,7 @@ function ghostLunge(){
 }
 /* ---- 互动：开门 / 躲衣柜 / 读残信 ---- */
 function nearestInteract(){
+  if(isMPGhost()){var bd=null,bdd=1e9;doors.forEach(function(d){var dd=dist2(P.x,P.z,d.x,d.z);if(dd<5.3&&dd<bdd){bdd=dd;bd={kind:"door",obj:d,label:(IS_TOUCH?"":"E · ")+(d.open?"关门":"推开木门")}}});return bd}
   if(P.hidden)return{kind:"unhide",label:(IS_TOUCH?"":"E · ")+"推开柜门"};
   var best=null,bestD=1e9;
   notePickups.forEach(function(n){
@@ -3704,6 +3705,7 @@ function closeNote(){
 }
 
 function throwCoin(){
+  if(isMPGhost())return;
   if(G.state!=="playing"||G.reading||P.hidden||G.coinCd>0)return;
   if(G.coins<=0){showHint("铜钱用完了，去寻钱堆",2);return}
   G.coins--;G.coinsThrown++;G.coinCd=0.8;updateItems();
@@ -3733,14 +3735,15 @@ function setupTouch(){
     knob.style.transform="translate(calc(-50% + "+dx+"px),calc(-50% + "+dy+"px))";
     joyVec.x=dx/max;joyVec.y=dy/max;
   }
-  joy.addEventListener("pointerdown",function(e){joyId=e.pointerId;joy.setPointerCapture(e.pointerId);joyMove(e);e.preventDefault()});
-  joy.addEventListener("pointermove",function(e){if(e.pointerId===joyId)joyMove(e)});
+  joy.addEventListener("pointerdown",function(e){if(joyId!==null)return;joyId=e.pointerId;try{joy.setPointerCapture(e.pointerId)}catch(_){}joyMove(e);e.preventDefault();e.stopPropagation()});
+  joy.addEventListener("pointermove",function(e){if(e.pointerId===joyId){joyMove(e);e.preventDefault();e.stopPropagation()}});
   function joyEnd(e){if(e.pointerId===joyId){joyId=null;joyVec.x=0;joyVec.y=0;
     knob.style.transform="translate(-50%,-50%)"}}
   joy.addEventListener("pointerup",joyEnd);joy.addEventListener("pointercancel",joyEnd);
   var lookId=null,lookLast=null;
   var cv=$("c");
   cv.addEventListener("pointerdown",function(e){
+    if(lookId!==null||e.pointerId===joyId)return;
     initAudio();
     if(G.state==="playing"&&IS_TOUCH&&e.clientX>window.innerWidth*0.38){
       lookId=e.pointerId;lookLast={x:e.clientX,y:e.clientY};
@@ -3751,33 +3754,36 @@ function setupTouch(){
   cv.addEventListener("pointermove",function(e){
     if(e.pointerId===lookId&&lookLast&&G.state==="playing"){
       P.yaw-=(e.clientX-lookLast.x)*0.0052*SETTINGS.sens;
+      if(isMPGhost())GH.camYaw=P.yaw;
       P.pitch=clamp(P.pitch-(e.clientY-lookLast.y)*0.0052*SETTINGS.sens,-1.25,1.25);
       lookLast={x:e.clientX,y:e.clientY};
     }
   });
-  function lookEnd(e){if(e.pointerId===lookId){lookId=null;lookLast=null}dragLook=null}
+  function lookEnd(e){if(e.pointerId===lookId){lookId=null;lookLast=null}if(!IS_TOUCH)dragLook=null}
   cv.addEventListener("pointerup",lookEnd);cv.addEventListener("pointercancel",lookEnd);
   cv.addEventListener("click",function(){
     if(G.state==="playing"&&!IS_TOUCH&&document.pointerLockElement!==cv)lockPointer();
   });
   function holdBtn(id,on,off){
     var b=$(id);
-    b.addEventListener("pointerdown",function(e){e.preventDefault();initAudio();on();b.classList.add("on")});
-    ["pointerup","pointercancel","pointerleave"].forEach(function(ev){
-      b.addEventListener(ev,function(){off&&off();b.classList.remove("on")})});
+    var activeId=null;
+    b.addEventListener("pointerdown",function(e){if(activeId!==null||e.pointerId===joyId||e.pointerId===lookId)return;activeId=e.pointerId;try{b.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault();e.stopPropagation();initAudio();on();b.classList.add("on")});
+    ["pointerup","pointercancel"].forEach(function(ev){
+      b.addEventListener(ev,function(e){if(e.pointerId!==activeId)return;activeId=null;e.preventDefault();e.stopPropagation();off&&off();if(id!=="btnCrouch")b.classList.remove("on")})});
   }
   holdBtn("btnRun",function(){touchRun=true},function(){touchRun=false});
-  holdBtn("btnStun",function(){useStun()});
+  holdBtn("btnStun",function(){if(isMPGhost())ghostLunge();else useStun()});
   holdBtn("btnCrouch",function(){touchCrouch=!touchCrouch;P.crouch=touchCrouch;
     $("btnCrouch").classList.toggle("on",touchCrouch)});
   holdBtn("btnLamp",function(){toggleLamp()});
   holdBtn("btnMap",function(){toggleMap()});
-  holdBtn("btnAct",function(){if(G.reading)closeNote();else interact()});
+  holdBtn("btnAct",function(){if(isMPGhost())ghostLunge();else if(G.reading)closeNote();else interact()});
   holdBtn("btnCoin",function(){throwCoin()});
 }
 
 /* ================= 玩法更新 ================= */
 var gateHintCd=0;
+function isMPGhost(){return typeof MP!=="undefined"&&MP.started&&MP.role==="ghost"}
 function updatePlayer(dt){
   if(G.invulnT>0)G.invulnT-=dt;
   if(G.coinCd>0)G.coinCd-=dt;
@@ -3856,6 +3862,7 @@ function updatePlayer(dt){
       if(nc>=0&&nc<COLS&&nr>=0&&nr<ROWS)G.explored[nr*COLS+nc]=1;
     }
   }
+  if(isMPGhost())return; // 鬼不做人类任务:不拾取/不开门/不撤离
   // 拾取镇宅符
   pickups.forEach(function(pk){
     if(pk.taken)return;
@@ -4185,6 +4192,8 @@ function updateGhostHuman(dt){
   var fwd=0,str=0;
   if(keys.ArrowUp)fwd+=1;if(keys.ArrowDown)fwd-=1;
   if(keys.Comma)str-=1;if(keys.Period)str+=1;
+  if(typeof joyVec!=="undefined"&&(Math.abs(joyVec.x)>0.12||Math.abs(joyVec.y)>0.12)){str+=joyVec.x;fwd-=joyVec.y}
+  var _im=Math.sqrt(fwd*fwd+str*str);if(_im>1){fwd/=_im;str/=_im}
   GH.lungeCd-=dt;
   var sp=3.85*((typeof G!=="undefined"&&G.hunt>0)?1.12:1);
   if(GH.lungeT>0){GH.lungeT-=dt;sp=8.2;fwd=1;str=0}
@@ -5185,6 +5194,8 @@ var origGhostAI=window.updateGhostAI,origCheckCatch=window.checkCatch,
 window.updateGhostAI=function(dt){
   if(!MP.started){origGhostAI(dt);return}
   if(MP.role==="ghost"){
+    if(document.pointerLockElement)GH.camYaw=P.yaw;
+    if(window.ghostObj)ghostObj.visible=false;
     keys.ArrowUp=!!keys.KeyW;keys.ArrowDown=!!keys.KeyS;
     keys.ArrowLeft=!!keys.KeyA;keys.ArrowRight=!!keys.KeyD;
     if(keys.Enter&&window.ghostLunge)ghostLunge();
@@ -5193,6 +5204,7 @@ window.updateGhostAI=function(dt){
     G.sanity=100;G.oil=100;G.stamina=100;
     return;
   }
+  if(window.ghostObj){ghostObj.visible=true;ghostObj.traverse(function(o){o.layers.set(0);o.frustumCulled=false})}
   if(MP.isHost&&!MP.ghostId){origGhostAI(dt);return}   // AI纸人由房主模拟
   if(MP.netGhost){var k=Math.min(1,dt*7);
     GH.x+=(MP.netGhost.x-GH.x)*k;GH.z+=(MP.netGhost.z-GH.z)*k;
@@ -5203,6 +5215,7 @@ window.checkCatch=function(dt){
   origCheckCatch(dt);
 };
 window.endGame=function(win,byGhost){
+  if(MP.started&&MP.role==="ghost"&&win)return;
   var wasPlaying=window.G&&G.state==="playing";
   origEndGame(win,byGhost);
   if(MP.started&&wasPlaying&&!MP.suppressEndSend){
@@ -5213,10 +5226,12 @@ window.endGame=function(win,byGhost){
   }
 };
 window.useStun=function(){
+  if(MP.started&&MP.role==="ghost")return;
   origUseStun();
   if(MP.started&&MP.role!=="ghost"&&window.GH&&GH.stunT>0&&!MP.isHost)broadcast({t:"stun"});
 };
 window.interact=function(){
+  if(MP.started&&MP.role==="ghost"){ /* 鬼可开门但不做人类互动 */ }
   origInteract();
   if(MP.started&&window.doors){
     var ds=doors.map(function(d){return d.open});
@@ -5244,6 +5259,9 @@ function makeNameSprite(name){
   sp.scale.set(1.7,0.43,1);sp.position.y=2.35;return sp;
 }
 function syncBodies(){
+  if(MP.role!=="ghost"&&MP.netGhost&&window.GH){var _dx=MP.netGhost.x-GH.x,_dz=MP.netGhost.z-GH.z;
+    if(_dx*_dx+_dz*_dz>36){GH.x=MP.netGhost.x;GH.z=MP.netGhost.z;GH.yaw=MP.netGhost.yaw+Math.PI;GH.camYaw=MP.netGhost.yaw}}
+  if(window.ghostObj&&MP.started)ghostObj.visible=(MP.role!=="ghost");
   if(!window.scene||typeof THREE==="undefined")return;
   Object.keys(MP.players).forEach(function(id){
     var p=MP.players[id];
