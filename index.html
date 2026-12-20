@@ -135,6 +135,11 @@
   /* ---------- 第二轮：理智 / 灯油 / 噪音 / 地图 / 互动 ---------- */
   #grain{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:7;opacity:.05;mix-blend-mode:overlay}
   #flash{position:fixed;inset:0;background:#cfd8ff;pointer-events:none;z-index:6;opacity:0}
+  #fakeGhost{position:fixed;bottom:8vh;width:min(24vw,190px);pointer-events:none;z-index:6;opacity:0;filter:blur(.4px)}
+  #tut{position:absolute;left:50%;transform:translateX(-50%);top:calc(118px + env(safe-area-inset-top,0px));
+    padding:7px 16px;background:rgba(8,5,3,.78);border:1px solid rgba(232,200,90,.65);
+    font-size:13px;letter-spacing:.18em;color:#ffe9b0;white-space:nowrap;opacity:0;transition:opacity .3s;
+    text-shadow:0 1px 5px #000;pointer-events:none;z-index:9}
   #slats{position:fixed;inset:0;pointer-events:none;z-index:8;opacity:0;transition:opacity .35s;
     background:
       radial-gradient(ellipse at center,transparent 34%,rgba(0,0,0,.88) 92%),
@@ -204,6 +209,7 @@
 <div id="grade"></div>
 <div id="hurt"></div>
 <div id="flash"></div>
+<div id="fakeGhost" aria-hidden="true"><svg viewBox="0 0 100 260" xmlns="http://www.w3.org/2000/svg"><g fill="#05070c"><ellipse cx="56" cy="34" rx="17" ry="24" transform="rotate(24 56 34)"/><path d="M38 52 L64 50 L74 250 L28 250 Z"/><path d="M40 66 L12 205 L22 208 L46 96 Z"/><path d="M64 64 L94 198 L84 202 L58 94 Z"/><rect x="34" y="8" width="42" height="9" transform="rotate(-8 55 12)"/></g><circle cx="50" cy="36" r="3.4" fill="#000"/><circle cx="63" cy="31" r="3.4" fill="#000"/><circle cx="42" cy="46" r="5" fill="#5d0d12" opacity=".8"/><circle cx="68" cy="42" r="5" fill="#5d0d12" opacity=".8"/></svg></div>
 <canvas id="grain" width="220" height="140"></canvas>
 <div id="slats"></div>
 
@@ -215,6 +221,7 @@
   <div id="arrowWrap"><span id="arrow">➤</span><span id="arrowTxt">镇宅符 · 30步</span></div>
   <div id="cross"></div>
   <div id="hint"></div>
+  <div id="tut"></div>
   <div id="prompt"></div>
   <div id="mapWrap"><div class="mapTitle">宅 院 图</div><canvas id="minimap" width="252" height="192"></canvas></div>
   <div id="vitals">
@@ -3383,6 +3390,7 @@ function startGame(){
   buildTaliHud();updateItems();updateObjective();
   var mt=document.querySelector(".mapTitle");if(mt)mt.textContent=CUR_MAP.name;
   showHint(duo?"壹号逃生 · 贰号扮鬼，抓住他！":CUR_MAP.name+"（"+CUR_MAP.desc+"）· 金光柱是镇宅符，红定/橙油/金钱都是道具",4.2);
+  if(!duo)setTimeout(function(){tutHint(1,"目标① 跟着金光柱，集齐 5 道镇宅符")},4600);
   onResize();
   if(!IS_TOUCH)lockPointer();
 }
@@ -3413,6 +3421,31 @@ function showHint(text,secs){
   var h=$("hint");h.textContent=text;h.style.opacity=1;
   if(hintTimer)clearTimeout(hintTimer);
   hintTimer=setTimeout(function(){h.style.opacity=0},(secs||2.4)*1000);
+}
+/* 新手目标链（纯本地，首次触发才弹，localStorage 记进度，不同步） */
+var tutTimer=null;
+function tutSeen(){try{return parseInt(localStorage.getItem("zhiren_tut_v1")||"0",10)||0}catch(e){return 0}}
+function tutMark(bit){try{localStorage.setItem("zhiren_tut_v1",String(tutSeen()|bit))}catch(e){}}
+function tutHint(bit,text){
+  if(G.mode!=="single"||(tutSeen()&bit))return;
+  tutMark(bit);
+  var el=$("tut");if(!el)return;
+  el.textContent=text;el.style.opacity=1;
+  if(tutTimer)clearTimeout(tutTimer);
+  tutTimer=setTimeout(function(){el.style.opacity=0},5200);
+}
+/* 闪电假纸人剪影（纯本地随机，不同步，各玩家看到的不同） */
+var fakeGhostTimer=null;
+function flashFakeGhost(){
+  if(G.state!=="playing"||Math.random()>0.5)return;
+  var el=$("fakeGhost");if(!el)return;
+  var left=Math.random()<0.5;
+  el.style.left=left?(4+Math.random()*16)+"vw":"auto";
+  el.style.right=left?"auto":(4+Math.random()*16)+"vw";
+  el.style.transform="scale("+(0.8+Math.random()*0.55)+") rotate("+((Math.random()-0.5)*7)+"deg)"+(left?"":" scaleX(-1)");
+  el.style.opacity=0.82;
+  if(fakeGhostTimer)clearTimeout(fakeGhostTimer);
+  fakeGhostTimer=setTimeout(function(){el.style.opacity=0},120);
 }
 /* ================= 处决过场（被抓后约 4.2 秒） =================
    贴脸定格 → 双臂高举、头左右弹歪 → 纸手扑向镜头 → 被掼倒在地，
@@ -3532,7 +3565,8 @@ document.addEventListener("keydown",function(e){
     if(e.code==="KeyF")toggleLamp();
     if(e.code==="KeyE")interact();
     if(e.code==="KeyM")toggleMap();
-    if(e.code==="KeyC"&&!P.hidden)P.crouch=!P.crouch;
+    if(e.code==="KeyC"&&!P.hidden){P.crouch=!P.crouch;
+      if(P.crouch)tutHint(4,"目标③ 理智低了就找香炉点香，但烟会引它来")}
     if(e.code==="Enter"&&G.mode==="duo")ghostLunge();
     if(e.code==="KeyP")pauseGame();
   }else if(G.state==="paused"&&(e.code==="KeyP"||e.code==="Escape"))resumeGame();
@@ -3649,6 +3683,7 @@ function interact(){
     G.sanity=clamp(G.sanity+35,0,100);G.oil=clamp(G.oil+15,0,100);
     SFX.incense();updateItems();
     showHint("香烟袅袅，理智回稳——但烟会引它来",2.8);
+    tutHint(8,"目标完成 · 集齐五符，向南冲出朱漆大门");
     if(!(window.MP&&MP.started&&!MP.isHost))attractGhost(b.x,b.z,15);
     if(window.__mpIncense)__mpIncense(incenseBurners.indexOf(b));
   }else if(it.kind==="note"){
@@ -3678,6 +3713,7 @@ function throwCoin(){
   m.position.set(P.x,1.45,P.z);scene.add(m);
   coinFx.push({m:m,t:0,x0:P.x,z0:P.z,x1:tx,z1:tz,landed:false});
   showHint("铜钱落地——声东击西",1.8);
+  tutHint(4,"目标③ 理智低了就找香炉点香，但烟会引它来");
 }
 function attractGhost(x,z,radius){
   if(G.mode!=="single"||GH.stunT>0||GH.state==="chase")return;
@@ -3832,6 +3868,7 @@ function updatePlayer(dt){
         showHint("五符齐聚——朱漆大门开了！向南逃！",3.4);
       }else{
         showHint("镇宅符 "+G.talis+" / 5 · 它听见了，脚步更快了",2.6);
+        tutHint(2,IS_TOUCH?"目标② 它靠近时蹲行慢走，或投铜钱引开它":"目标② 它靠近时按 C 蹲行，或按 R 投铜钱引开它");
         SFX.shriek();
         if(G.mode==="single"){GH.state="chase";GH.lastSeen={x:P.x,z:P.z};GH.repathT=0}
       }
@@ -4372,7 +4409,7 @@ function animateWorld(dt){
   if(G.state!=="paused"){
     G.lightningT-=dt;
     if(G.lightningT<=0){
-      G.lightningT=17+Math.random()*26;G.flashT=0.32;
+      G.lightningT=17+Math.random()*26;G.flashT=0.32;flashFakeGhost();
       setTimeout(function(){SFX.thunder()},650+Math.random()*900);
     }
   }
@@ -4710,11 +4747,23 @@ function frame(){
     var nowMs=performance.now();var rawDt=(nowMs-clock.t)/1000;
     var dt=Math.min(rawDt,0.05);clock.t=nowMs;
     dtAcc+=rawDt;
-    if(frameCount>0&&frameCount%110===0&&SETTINGS.quality===0){
-      var avg=dtAcc/110;dtAcc=0;
-      if(avg>0.034&&qualityStep===0){qualityStep=1;renderer.setPixelRatio(1);onResize();
-        if(playerLight)playerLight.castShadow=false}
-      else if(avg>0.05&&qualityStep===1){qualityStep=2;if(moonLight)moonLight.castShadow=false}
+    if(frameCount>0&&frameCount%90===0){
+      var avg=dtAcc/90;dtAcc=0;
+      if(SETTINGS.quality===0){
+        var fps=1/Math.max(avg,0.001);
+        if(fps<30&&qualityStep===0){qualityStep=1;renderer.setPixelRatio(Math.min(renderer.getPixelRatio(),1));onResize();
+          if(rainObj)rainObj.geometry.setDrawRange(0,900);
+          if(playerLight)playerLight.castShadow=false}
+        else if(fps<24&&qualityStep===1){qualityStep=2;renderer.setPixelRatio(0.72);onResize();
+          if(rainObj)rainObj.geometry.setDrawRange(0,420);
+          if(moonLight)moonLight.castShadow=false}
+        else if(fps>31&&qualityStep>0){qualityStep--; /* 帧率恢复则逐档升回 */
+          if(qualityStep===0){renderer.setPixelRatio(clamp(1150/window.innerWidth,0.72,1.6));
+            if(rainObj)rainObj.geometry.setDrawRange(0,Infinity);
+            if(playerLight)playerLight.castShadow=true;if(moonLight)moonLight.castShadow=true}
+          else{renderer.setPixelRatio(1);if(rainObj)rainObj.geometry.setDrawRange(0,900)}
+          renderer.shadowMap.needsUpdate=true;onResize()}
+      }
     }
     if(G.state==="playing"&&!G.reading){
       G.time+=dt;
@@ -4831,6 +4880,7 @@ function wireUi(){
       if(moonLight)moonLight.castShadow=true;
       if(playerLight)playerLight.castShadow=true;
     }
+    if(rainObj)rainObj.geometry.setDrawRange(0,SETTINGS.quality===2?420:Infinity);
     renderer.shadowMap.needsUpdate=true;
     onResize();
   });
