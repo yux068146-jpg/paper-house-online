@@ -1786,6 +1786,7 @@ function makeLantern(scale,dim){
    鬼与陪葬纸人共用，陪葬的也跟着一起不对劲。 */
 function makePaperPerson(robeMat,opts){
   opts=opts||{};
+  var HORROR=!!opts.horror; /* 真鬼：SCP-096式伪人比例；陪葬纸人保持原样 */
   var g=new THREE.Group();
   var skirtMat=opts.skirtMat||MAT.robeGreen;
   var bambooMat=new THREE.MeshStandardMaterial({color:0x8a7448,roughness:0.9,bumpMap:TEX.bumpNoise,bumpScale:0.01});
@@ -1806,7 +1807,7 @@ function makePaperPerson(robeMat,opts){
   }
   robeGeo.computeVertexNormals();
   var robe=new THREE.Mesh(robeGeo,robeMat);
-  robe.castShadow=true;robe.receiveShadow=true;g.add(robe);
+  robe.castShadow=true;robe.receiveShadow=true;if(HORROR)robe.scale.set(0.86,1.04,0.82);g.add(robe);
   var skirt=robe,torso=robe;
   var hem=new THREE.Mesh(new THREE.CylinderGeometry(0.41,0.5,0.34,26,1,true),skirtMat);
   hem.position.y=0.2;hem.scale.z=0.92;g.add(hem);
@@ -1832,12 +1833,12 @@ function makePaperPerson(robeMat,opts){
   belt.rotation.z=0.05;g.add(belt);
   var knot=box(g,0.09,0.15,0.05,belt.material,0.1,1.02,0.28);knot.rotation.set(0.2,0,0.3);
   // 脖颈：过长、过细，微微前探，喉处一道纸褶
-  var neck=cyl(g,0.048,0.066,0.36,MAT.paperWhite,0.045,1.9,0.015,12);
+  var neck=cyl(g,HORROR?0.038:0.048,HORROR?0.055:0.066,HORROR?0.52:0.36,MAT.paperWhite,0.045,HORROR?1.96:1.9,HORROR?0.05:0.015,12);
   neck.rotation.z=-0.06;neck.rotation.x=0.07;
   var neckFold=new THREE.Mesh(new THREE.TorusGeometry(0.056,0.011,6,16),MAT.paperWhite);
   neckFold.rotation.x=Math.PI/2-0.07;neckFold.position.set(0.055,1.99,0.028);g.add(neckFold);
   // 头：略大、拉长、颧骨外凸而两颊内陷，下巴尖且偏向一侧
-  var headG=new THREE.Group();headG.position.set(0.065,2.16,0.03);
+  var headG=new THREE.Group();headG.position.set(0.065,HORROR?2.24:2.16,HORROR?0.07:0.03);
   headG.rotation.order="YXZ";g.add(headG);
   function shapeHead(geo){
     var hp=geo.attributes.position;
@@ -1853,7 +1854,7 @@ function makePaperPerson(robeMat,opts){
     geo.computeVertexNormals();return geo;
   }
   var head=new THREE.Mesh(shapeHead(new THREE.SphereGeometry(0.255,30,24)),MAT.paperWhite);
-  head.scale.set(0.9,1.18,0.95);head.castShadow=true;headG.add(head);
+  head.scale.set(HORROR?0.8:0.9,HORROR?1.46:1.18,HORROR?0.9:0.95);head.castShadow=true;headG.add(head);
   /* 脸：曲面颜料壳贴合头骨（不再是平面贴纸），蜡面微光 */
   var faceGeo=shapeHead(new THREE.SphereGeometry(0.261,36,28,
     Math.PI/2-0.98,1.96,0.30,2.38));
@@ -1861,19 +1862,77 @@ function makePaperPerson(robeMat,opts){
     new THREE.MeshPhysicalMaterial({map:TEX.face,transparent:true,roughness:0.58,
       clearcoat:0.32,clearcoatRoughness:0.5,
       polygonOffset:true,polygonOffsetFactor:-2,depthWrite:false}));
-  face.scale.set(0.9,1.18,0.95);face.renderOrder=3;headG.add(face);
+  face.scale.set(HORROR?0.8:0.9,HORROR?1.46:1.18,HORROR?0.9:0.95);face.renderOrder=3;headG.add(face);
   // 鼻梁一点实体（纸浆堆的，歪向左侧）
   var nose=new THREE.Mesh(new THREE.SphereGeometry(0.046,12,10),MAT.paperWhite);
   nose.scale.set(0.42,1.15,0.62);nose.position.set(-0.006,-0.055,0.228);
   nose.rotation.z=0.1;headG.add(nose);
+  if(HORROR){
+    /* 巨口：嘴张到下巴以下——黑腔、上排尖牙、脱臼下颌垂到胸口上方 */
+    var mouthG=new THREE.Group();mouthG.position.set(0.008,-0.20,0.185);headG.add(mouthG);
+    var cavity=new THREE.Mesh(new THREE.SphereGeometry(0.115,20,16),
+      new THREE.MeshStandardMaterial({color:0x0a0203,roughness:0.95}));
+    cavity.scale.set(0.92,1.55,0.55);cavity.position.set(0,-0.10,0.01);mouthG.add(cavity);
+    var throat=new THREE.Mesh(new THREE.SphereGeometry(0.07,14,12),
+      new THREE.MeshStandardMaterial({color:0x2a0608,roughness:0.7}));
+    throat.scale.set(0.8,1.3,0.5);throat.position.set(0,-0.16,0.045);mouthG.add(throat);
+    var lipMat=new THREE.MeshStandardMaterial({map:TEX.paperSkin,color:0x6e1f1c,roughness:0.62});
+    var lipRing=new THREE.Mesh(new THREE.TorusGeometry(0.105,0.018,8,26),lipMat);
+    lipRing.scale.set(0.95,1.62,0.7);lipRing.position.set(0,-0.10,0.055);mouthG.add(lipRing);
+    var toothMat=new THREE.MeshStandardMaterial({color:0xd8cdb2,roughness:0.45});
+    for(var ti=0;ti<9;ti++){ /* 上排尖牙，长短不一 */
+      var tx=(ti-4)*0.021,tl=0.045+((ti*37)%10)/160;
+      var tooth=new THREE.Mesh(new THREE.ConeGeometry(0.0095,tl,6),toothMat);
+      tooth.rotation.x=Math.PI;tooth.position.set(tx,0.045-Math.abs(ti-4)*0.006,0.062);
+      tooth.rotation.z=(ti-4)*0.05;mouthG.add(tooth);
+    }
+    /* 脱臼下颌：纸糊的下巴连着下排牙，垂在巨口下方，微微偏向一侧 */
+    var jaw=new THREE.Group();jaw.position.set(0.018,-0.34,0.03);jaw.rotation.z=0.09;mouthG.add(jaw);
+    var jawBone=new THREE.Mesh(new THREE.SphereGeometry(0.105,18,12),MAT.paperWhite);
+    jawBone.scale.set(0.88,0.42,0.78);jaw.add(jawBone);
+    var jawLip=new THREE.Mesh(new THREE.TorusGeometry(0.082,0.014,8,22,Math.PI),lipMat);
+    jawLip.rotation.z=Math.PI;jawLip.scale.set(1,0.62,0.7);jawLip.position.set(0,0.018,0.045);jaw.add(jawLip);
+    for(var tj=0;tj<8;tj++){
+      var jx=(tj-3.5)*0.02,jl=0.034+((tj*53)%10)/200;
+      var jtooth=new THREE.Mesh(new THREE.ConeGeometry(0.0085,jl,6),toothMat);
+      jtooth.position.set(jx,0.045,0.055);jtooth.rotation.z=(tj-3.5)*0.04;jaw.add(jtooth);
+    }
+    var tongue=new THREE.Mesh(new THREE.SphereGeometry(0.055,14,10),
+      new THREE.MeshStandardMaterial({color:0x4a1014,roughness:0.5}));
+    tongue.scale.set(0.85,0.32,1.15);tongue.position.set(0,-0.005,0.02);jaw.add(tongue);
+    /* 嘴角撕裂：两道黑红裂口从嘴角爬向耳根 */
+    [-1,1].forEach(function(sd){
+      var tear=box(mouthG,0.085,0.012,0.008,new THREE.MeshBasicMaterial({color:0x30080a}),
+        sd*0.125,0.015,0.045);
+      tear.rotation.z=sd*0.38;tear.castShadow=false;
+    });
+    g.userData.jaw=jaw;g.userData.mouth=mouthG;
+  }
   // 眼球：湿润发亮的黑瞳仁凸出颜料层，一高一低
   var eyeMat=new THREE.MeshPhysicalMaterial({color:opts.eyeColor||0x140b06,
     roughness:0.12,clearcoat:1,clearcoatRoughness:0.08});
   var eyes=[];
   [[-0.088,0.082],[0.09,0.06]].forEach(function(ep,i){
-    var e=new THREE.Mesh(new THREE.SphereGeometry(i?0.029:0.032,16,12),eyeMat);
-    e.scale.set(1.25,0.72,0.55);e.position.set(ep[0],ep[1],0.218);
-    headG.add(e);eyes.push(e);
+    if(HORROR){
+      /* 凸眼：惨白眼球凸出颜料层，瞳仁小得只剩一点，血丝描在球面上 */
+      var sclera=new THREE.Mesh(new THREE.SphereGeometry(i?0.046:0.052,18,14),
+        new THREE.MeshPhysicalMaterial({color:0xcac2ae,roughness:0.28,clearcoat:0.9,clearcoatRoughness:0.25}));
+      sclera.scale.set(1,1.18,0.82);sclera.position.set(ep[0]*0.92,ep[1]+0.02,0.205);
+      headG.add(sclera);eyes.push(sclera);
+      var pupil=new THREE.Mesh(new THREE.SphereGeometry(i?0.016:0.019,12,10),eyeMat);
+      pupil.scale.set(1,1.25,0.5);pupil.position.set(ep[0]*0.92+(i?-0.006:0.008),ep[1]+0.012,0.248);
+      headG.add(pupil);
+      for(var vein=0;vein<5;vein++){
+        var vm=new THREE.Mesh(new THREE.TorusGeometry(0.03+vein*0.004,0.0016,4,14,1.1),
+          new THREE.MeshBasicMaterial({color:0x7e2a22}));
+        vm.position.set(ep[0]*0.92,ep[1]+0.02,0.242);vm.rotation.z=vein*1.27+i;
+        headG.add(vm);
+      }
+    }else{
+      var e=new THREE.Mesh(new THREE.SphereGeometry(i?0.029:0.032,16,12),eyeMat);
+      e.scale.set(1.25,0.72,0.55);e.position.set(ep[0],ep[1],0.218);
+      headG.add(e);eyes.push(e);
+    }
   });
   // 耳：一只高、一只低，低的那只还外翻
   [[-1,0.005,0],[1,-0.045,0.5]].forEach(function(ed){
@@ -1928,26 +1987,30 @@ function makePaperPerson(robeMat,opts){
   [-1,1].forEach(function(side){
     var armG=new THREE.Group();
     armG.position.set(side*0.26,side<0?1.63:1.55,0);g.add(armG);
-    var sleeveLen=side<0?0.62:0.52;
-    var sleeve=new THREE.Mesh(new THREE.CylinderGeometry(0.082,0.205,sleeveLen,16,1,true),robeMat);
-    sleeve.position.set(0,-0.17,0.15);sleeve.rotation.x=0.8;sleeve.castShadow=true;armG.add(sleeve);
-    var arm=cyl(armG,0.034,0.027,0.72,MAT.paperWhite,0,-0.34,0.5,10);
-    arm.rotation.x=Math.PI/2.16;
+    var sleeveLen=HORROR?(side<0?0.78:0.66):(side<0?0.62:0.52);
+    var sleeve=new THREE.Mesh(new THREE.CylinderGeometry(HORROR?0.07:0.082,HORROR?0.16:0.205,sleeveLen,16,1,true),robeMat);
+    if(HORROR){ /* 长臂垂过膝盖：袖口收窄，瘦臂从袖中拖出来 */
+      sleeve.position.set(side*0.03,-0.34,0.03);sleeve.rotation.x=0.12;sleeve.rotation.z=side*0.10;
+    }else{sleeve.position.set(0,-0.17,0.15);sleeve.rotation.x=0.8;}
+    sleeve.castShadow=true;armG.add(sleeve);
+    var arm=cyl(armG,HORROR?0.030:0.034,HORROR?0.021:0.027,HORROR?1.28:0.72,MAT.paperWhite,
+      HORROR?side*0.07:0,HORROR?-0.78:-0.34,HORROR?0.07:0.5,10);
+    arm.rotation.x=HORROR?0.10:Math.PI/2.16;arm.rotation.z=HORROR?side*0.07:0;
     if(side>0){  // 破口：三根竹篾 + 翘起的纸皮
       for(var br=0;br<3;br++){
-        var bone=cyl(armG,0.007,0.007,0.4,bambooMat,(br-1)*0.026,-0.3,0.52,5);
-        bone.rotation.x=Math.PI/2.16;bone.castShadow=false;
+        var bone=cyl(armG,0.007,0.007,HORROR?0.62:0.4,bambooMat,(br-1)*0.026+(HORROR?0.07:0),HORROR?-0.72:-0.3,HORROR?0.09:0.52,5);
+        bone.rotation.x=HORROR?0.10:Math.PI/2.16;bone.castShadow=false;
       }
       var flap=new THREE.Mesh(new THREE.PlaneGeometry(0.09,0.2),
         new THREE.MeshStandardMaterial({map:TEX.paperSkin,color:0xb8a888,roughness:0.97,side:THREE.DoubleSide}));
-      flap.position.set(0.045,-0.24,0.55);flap.rotation.set(0.7,0.4,0.5);
+      flap.position.set(HORROR?0.11:0.045,HORROR?-0.55:-0.24,HORROR?0.12:0.55);flap.rotation.set(0.7,0.4,0.5);
       armG.add(flap);strips.push(flap);
     }
-    var handG=new THREE.Group();handG.position.set(0,-0.47,0.86);armG.add(handG);
+    var handG=new THREE.Group();handG.position.set(HORROR?side*0.12:0,HORROR?-1.46:-0.47,HORROR?0.14:0.86);if(HORROR)handG.rotation.x=1.25;armG.add(handG);
     var palm=new THREE.Mesh(new THREE.SphereGeometry(0.072,12,10),MAT.paperWhite);
-    palm.scale.set(0.72,0.36,1.45);palm.castShadow=true;handG.add(palm);
+    palm.scale.set(HORROR?0.82:0.72,HORROR?0.30:0.36,HORROR?1.85:1.45);palm.castShadow=true;handG.add(palm);
     for(var fi=0;fi<4;fi++){   // 手指过长，两节，蜷曲程度各不相同
-      var fl=0.15-Math.abs(fi-1.5)*0.016,curl=0.5+((fi*37)%10)/16;
+      var fl=(HORROR?0.27:0.15)-Math.abs(fi-1.5)*(HORROR?0.028:0.016),curl=HORROR?0.22+((fi*37)%10)/22:0.5+((fi*37)%10)/16;
       var seg1=cyl(handG,0.0105,0.0085,fl,MAT.paperWhite,(fi-1.5)*0.03,-0.03,0.13,6);
       seg1.rotation.x=Math.PI/2.3;seg1.rotation.z=(fi-1.5)*0.09;
       var seg2=cyl(handG,0.008,0.0055,fl*0.78,MAT.paperWhite,
@@ -1957,11 +2020,22 @@ function makePaperPerson(robeMat,opts){
         (fi-1.5)*0.036,-0.045-Math.sin(curl)*fl*0.95,0.15+Math.cos(curl*0.6)*fl*1.32);
       nail.rotation.x=curl+0.4;nail.castShadow=false;
     }
-    var thumb=cyl(handG,0.0105,0.007,0.14,MAT.paperWhite,-side*0.062,-0.025,0.07,6);
+    var thumb=cyl(handG,0.0105,0.007,HORROR?0.24:0.14,MAT.paperWhite,-side*0.062,-0.025,0.07,6);
     thumb.rotation.x=Math.PI/2.35;thumb.rotation.z=side*0.75;
     armG.rotation.z=side*0.13;
     arms.push(armG);hands.push(handG);
   });
+  if(HORROR){
+    /* 瘦到肋骨顶破寿袍：胸前破口露出竹篾肋骨，寿字纹样仍在袍上 */
+    for(var ribI=0;ribI<4;ribI++){
+      var ribArc=new THREE.Mesh(new THREE.TorusGeometry(0.20-ribI*0.016,0.011,6,22,Math.PI*0.92),bambooMat);
+      ribArc.position.set(0.02,1.46-ribI*0.11,0.10);
+      ribArc.rotation.set(0.22,0,Math.PI*1.04);ribArc.scale.set(1,0.72,1);
+      g.add(ribArc);
+    }
+    var sternum=cyl(g,0.013,0.013,0.46,bambooMat,0.02,1.30,0.245,6);
+    sternum.rotation.x=0.14;sternum.castShadow=false;
+  }
   // 腿与绣鞋：一只脚尖朝前，另一只朝后（扎反了）
   [-1,1].forEach(function(side){
     var leg=cyl(g,0.058,0.048,side<0?0.52:0.44,skirtMat,side*0.14,0.1,0.04,10);
@@ -1983,7 +2057,8 @@ function makePaperPerson(robeMat,opts){
     g.add(strip);strips.push(strip);
   }
   g.userData={head:headG,arms:arms,hands:hands,eyes:eyes,talisman:tal,
-              skirt:skirt,torso:torso,strips:strips};
+              skirt:skirt,torso:torso,strips:strips,
+              jaw:(typeof jaw!=="undefined"?jaw:null),mouth:(typeof mouthG!=="undefined"?mouthG:null)};
   return g;
 }
 function makePlayerBody(){
@@ -2943,7 +3018,7 @@ function initScene(){
   scene.add(rainObj);
   buildWorld(seed);
   // 鬼
-  ghostObj=makePaperPerson(MAT.robeDark,{skirtMat:MAT.robeRed});
+  ghostObj=makePaperPerson(MAT.robeDark,{skirtMat:MAT.robeRed,horror:true});
   scene.add(ghostObj);
   // 鬼身周飘浮的纸钱碎片
   ghostObj.userData.scraps=[];
@@ -4139,8 +4214,14 @@ function animateWorld(dt){
   ud.head.rotation.x=lerp(ud.head.rotation.x,headPitchT,Math.min(1,dt*7));
   ud.talisman.rotation.x=0.08+Math.sin(tQ*3.0)*0.2;
   ud.talisman.rotation.z=0.09+Math.sin(tQ*2.2)*0.12;
+  if(ud.jaw){ /* 脱臼下颌：追猎时上下磕打，处决时张到最大 */
+    var jawOpen=exec?0.16:((chasing||GH.dashT>0)?0.07+Math.abs(Math.sin(t*7.3))*0.075:(stalking?0.015:0.035+Math.sin(tQ*1.9)*0.02));
+    ud.jaw.position.y=-0.34-jawOpen;
+    ud.jaw.rotation.x=jawOpen*1.5;
+    if(ud.mouth)ud.mouth.scale.setScalar(exec?1.18:((chasing||GH.dashT>0)?1.08:1));
+  }
   ud.arms.forEach(function(arm,i){
-    var base=exec?ep.arm:(GH.stunT>0?0.85:(GH.windupT>0?0.8:(GH.dashT>0?-1.1:(chasing?-0.5:-0.1))));
+    var base=exec?ep.arm:(GH.stunT>0?0.7:(GH.windupT>0?0.55:(GH.dashT>0?-1.45:(chasing?-1.0:-0.08))));
     var asym=i===0?0.16:-0.22;                     // 两臂永远不在一个高度
     if(exec){                                      // 处决：一臂先举，一臂后到；扑下后交替抓挠
       var ct=G.caughtT;
