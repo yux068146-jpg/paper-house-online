@@ -23,9 +23,10 @@ css.textContent=
 "#mpStatus{font-size:13px;color:#c9a86a;min-height:18px;line-height:1.5;word-break:break-all}"+
 "#mpPlayers{font-size:13px;color:#b8a888;line-height:1.7;max-height:96px;overflow:auto}"+
 "#mpCode{font-size:22px;letter-spacing:.4em;color:#e8c85a;font-weight:bold}"+
-"#mpChip{position:fixed;left:12px;top:12px;z-index:60;background:rgba(10,6,8,.75);"+
-"border:1px solid rgba(184,30,18,.5);border-radius:8px;padding:5px 10px;color:#e8ddc9;"+
-"font-size:13px;letter-spacing:.12em;display:none;font-family:'Songti SC',serif}";
+"#mpChip{position:fixed;left:14px;top:calc(58px + env(safe-area-inset-top,0px));z-index:15;"+
+"background:rgba(10,6,8,.45);border:1px solid rgba(184,30,18,.35);border-radius:6px;"+
+"padding:2px 7px;color:#e8ddc9;font-size:11px;letter-spacing:.08em;opacity:.75;"+
+"pointer-events:none;display:none;font-family:'Songti SC',serif}";
 document.head.appendChild(css);
 
 var panel=document.createElement("div");panel.id="mpPanel";
@@ -43,6 +44,17 @@ panel.innerHTML=
 document.body.appendChild(panel);
 var chip=document.createElement("div");chip.id="mpChip";document.body.appendChild(chip);
 function $(id){return document.getElementById(id)}
+/* 进游戏后隐藏联机大面板（单人/同屏/联机、暂停、处决、结算都不挡画面和摇杆），
+   回到标题/大厅自动恢复；房间小标识只在联机对局中缩小显示。 */
+function syncMpUi(){
+  var st=window.G?G.state:"title";
+  var pd=st==="title"?"":"none";
+  if(panel.style.display!==pd)panel.style.display=pd;
+  var cd=(MP.inMatch&&(st==="playing"||st==="paused"))?"block":"none";
+  if(chip.style.display!==cd)chip.style.display=cd;
+  if(st==="title"&&MP.inMatch)MP.inMatch=false;
+}
+setInterval(syncMpUi,250);
 function status(t){$("mpStatus").textContent=t}
 function myName(){var n=$("mpName").value.trim();return n||"无名客"}
 try{$("mpName").value=localStorage.getItem("zhiren-name")||""}catch(e){}
@@ -230,7 +242,7 @@ $("mpStart").onclick=function(){
 };
 function beginLocal(seed,diff,ghostId){
   MP.started=true;MP.seed=seed;MP.ghostId=ghostId;MP.dead={};
-  panel.style.display="none";chip.style.display="block";
+  MP.inMatch=true;panel.style.display="none";chip.style.display="block";
   G.mode="single";G.diff=diff;
   if(window.buildWorld)buildWorld(seed);
   startGame();
