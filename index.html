@@ -270,10 +270,13 @@
       <button class="mapBtn" data-map="2">纸扎铺后院</button>
       <button class="mapBtn" data-map="3">宗祠夜雨</button>
     </div>
+    <div id="mapDesc" style="color:#c9b98f;letter-spacing:.14em;font-size:13px;margin:-2px 0 10px">
+      四张场地各不相同：老宅古井、义庄棺阵、纸扎铺悬挂纸人、宗祠牌位红毯。道具都有彩色光柱和字标。
+    </div>
     <button id="startBtn">推 门 入 宅</button>
     <div class="controls" id="ctrlText">
       <b>WASD</b> 移动 · <b>鼠标</b> 转向 · <b>Shift</b> 疾跑 · <b>C</b> 蹲伏 · <b>E</b> 互动（开门 / 躲衣柜 / 读信）<br>
-      <b>Q</b> 定身符 · <b>R</b> 投铜钱引鬼 · <b>F</b> 熄灯/点灯 · <b>M</b> 宅院图 · <b>P</b> 暂停与设置<br>点香炉可回理智（但烟会引它来）；每隔一阵有<b>猎杀时刻</b>，它更快、灯更暗，熄灯躲好。<br>
+      <b>Q</b> 定身符 · <b>R</b> 投铜钱引鬼 · <b>F</b> 熄灯/点灯 · <b>M</b> 宅院图 · <b>P</b> 暂停与设置<br>道具看光柱字标：<b>金符</b>镇宅符 · <b>红定</b>定身符 · <b>橙油</b>桐油 · <b>金钱</b>铜钱 · <b>绿替</b>替身纸人 · <b>香</b>香炉。<br>点香炉可回理智（但烟会引它来）；每隔一阵有<b>猎杀时刻</b>，它更快、灯更暗，熄灯躲好。<br>
       双人时贰号玩家：<b>方向键</b> 转向移动 · <b>回车</b> 扑袭。手机：左摇杆移动，拖动右半屏转向。
     </div>
     <div class="netNote"><b>联机版：</b>左下角开房间，把5位房间码或邀请链接发给朋友，手机电脑都能进同一座老宅（最多5人）。可选逃生者或纸人鬼——有人扮鬼真人追真人，没人扮鬼时AI纸人巡逻。单人/同屏双人照常可玩。</div>
@@ -1571,13 +1574,34 @@ function plaqueTex(text){
 
 /* ================= 场景基础 ================= */
 var MAPS=[
-  {name:"林家老宅",cols:12,rows:9,loops:13,props:26,doors:8,plaque:"林氏宗祠",bias:null},
-  {name:"义庄停尸院",cols:14,rows:10,loops:10,props:34,doors:7,plaque:"义 庄",bias:["coffin","coffin","decoy","altar","jars","coffin","wardrobe","decoy","table","screen"]},
-  {name:"纸扎铺后院",cols:11,rows:11,loops:20,props:32,doors:10,plaque:"陈记纸扎",bias:["decoy","decoy","screen","decoy","table","jars","wardrobe","sedan","vanity","decoy"]},
-  {name:"宗祠夜雨",cols:15,rows:9,loops:16,props:30,doors:12,plaque:"林氏宗祠",bias:["altar","wardrobe","screen","table","wardrobe","coffin","decoy","bed","vanity","jars"]}
+ {name:"林家老宅",cols:12,rows:9,loops:13,props:28,doors:8,plaque:"林家老宅",cell:5,wallH:3.7,
+  desc:"青砖雨院 · 古井灵堂",landmark:"well",bias:["coffin","altar","jars","wardrobe","screen","table","decoy","sedan","vanity","vat","bed","wardrobe"],
+  fog:0x05070c,fogDensity:0.023,bg:0x030509,ambient:0x273650,ambientI:0.34,hemiSky:0x32466a,hemiGround:0x18100a,hemiI:0.46,
+  moon:0x86a0cc,moonI:1.08,rain:0.13,lantern:0xe85e2e,lanternI:27,brickRatio:0.58,decor:"home",
+  floorTint:0xb2bac0,brickTint:0xc6ccd2,plasterTint:0xbcb4a4,roofTint:0x878f98,woodTint:0x5c4c3c,accent:0x8e2f30,
+  couplets:[["夜半敲门莫应声","纸人抬轿入空宅"],["红烛照影影无踪","白幡招魂魂不归"],["生人勿近灵堂路","死者长眠老宅中"]]},
+ {name:"义庄停尸院",cols:14,rows:10,loops:9,props:38,doors:7,plaque:"义 庄",cell:5.7,wallH:4.5,
+  desc:"冷青停尸院 · 棺阵白幡",landmark:"coffins",bias:["coffin","coffin","coffin","altar","jars","decoy","coffin","wardrobe","table","screen"],
+  fog:0x041014,fogDensity:0.031,bg:0x02090c,ambient:0x1d3a42,ambientI:0.42,hemiSky:0x2c5964,hemiGround:0x0b1210,hemiI:0.58,
+  moon:0x9fd8d2,moonI:1.28,rain:0.17,lantern:0x63c9b8,lanternI:22,brickRatio:0.16,decor:"mourning",
+  floorTint:0x9fb8b4,brickTint:0x77858a,plasterTint:0xc9d4ce,roofTint:0x53666c,woodTint:0x33413f,accent:0xd8ddd2,
+  couplets:[["停尸莫问姓名","夜巡休应人声"],["白幡引路魂归处","青灯照棺客未还"],["义庄收尽无名骨","雨夜偏逢有脚声"]]},
+ {name:"纸扎铺后院",cols:11,rows:11,loops:22,props:36,doors:10,plaque:"陈记纸扎",cell:4.35,wallH:3.15,
+  desc:"低檐纸扎坊 · 悬挂纸人",landmark:"paper",bias:["decoy","decoy","screen","decoy","sedan","jars","wardrobe","table","vanity","decoy"],
+  fog:0x100806,fogDensity:0.018,bg:0x0a0403,ambient:0x4a2b1c,ambientI:0.46,hemiSky:0x6a4030,hemiGround:0x1c0d08,hemiI:0.52,
+  moon:0xc9a06a,moonI:0.72,rain:0.07,lantern:0xff7a26,lanternI:34,brickRatio:0.34,decor:"paper",
+  floorTint:0xc0a184,brickTint:0xb98a72,plasterTint:0xd8bd8e,roofTint:0x7a5a48,woodTint:0x6b3d26,accent:0xd8a83a,
+  couplets:[["纸马纸轿纸衣裳","扎成活人莫点睛"],["陈记纸扎通阴阳","夜半后院有人量"],["竹篾为骨纸为皮","借你一口气赶路"]]},
+ {name:"宗祠夜雨",cols:15,rows:9,loops:15,props:34,doors:12,plaque:"林氏宗祠",cell:5.25,wallH:4.9,
+  desc:"高堂宗祠 · 牌位红毯",landmark:"ancestral",bias:["altar","wardrobe","screen","altar","table","coffin","decoy","bed","vanity","jars"],
+  fog:0x0b0608,fogDensity:0.027,bg:0x050305,ambient:0x38222e,ambientI:0.38,hemiSky:0x4a3042,hemiGround:0x160b08,hemiI:0.5,
+  moon:0xb8a8d8,moonI:0.96,rain:0.21,lantern:0xd83a24,lanternI:31,brickRatio:0.72,decor:"ancestral",
+  floorTint:0xa89aa2,brickTint:0x9a6a62,plasterTint:0xc4b2a2,roofTint:0x5e4a52,woodTint:0x402a24,accent:0xa81e24,
+  couplets:[["祖宗牌前莫回头","子孙灯下守空堂"],["宗祠夜雨声声慢","纸人巡堂步步轻"],["香火未断魂未散","朱门不开客难归"]]}
 ];
 var CUR_MAP=MAPS[0],SPAWN_C=5;
 var COLS=12,ROWS=9,CELL=5,WALL_H=3.7;
+var MAP_MAT=null;
 function makeSeedForMap(sel){
   var id=(sel==null||sel<0)?Math.floor(Math.random()*MAPS.length):sel%MAPS.length;
   return id*100000000+Math.floor(Math.random()*100000000);
@@ -1908,26 +1932,17 @@ function makePaperPerson(robeMat,opts){
     });
     g.userData.jaw=jaw;g.userData.mouth=mouthG;
   }
-  // 眼球：湿润发亮的黑瞳仁凸出颜料层，一高一低
-  var eyeMat=new THREE.MeshPhysicalMaterial({color:opts.eyeColor||0x140b06,
-    roughness:0.12,clearcoat:1,clearcoatRoughness:0.08});
+  // 眼球：整颗哑黑、无眼白无血丝无高光，像纸面挖出的两个黑洞，一高一低
+  var eyeMat=new THREE.MeshStandardMaterial({color:0x050505,roughness:1,metalness:0});
+  eyeMat.envMapIntensity=0;
   var eyes=[];
   [[-0.088,0.082],[0.09,0.06]].forEach(function(ep,i){
     if(HORROR){
-      /* 凸眼：惨白眼球凸出颜料层，瞳仁小得只剩一点，血丝描在球面上 */
-      var sclera=new THREE.Mesh(new THREE.SphereGeometry(i?0.046:0.052,18,14),
-        new THREE.MeshPhysicalMaterial({color:0xcac2ae,roughness:0.28,clearcoat:0.9,clearcoatRoughness:0.25}));
-      sclera.scale.set(1,1.18,0.82);sclera.position.set(ep[0]*0.92,ep[1]+0.02,0.205);
-      headG.add(sclera);eyes.push(sclera);
-      var pupil=new THREE.Mesh(new THREE.SphereGeometry(i?0.016:0.019,12,10),eyeMat);
-      pupil.scale.set(1,1.25,0.5);pupil.position.set(ep[0]*0.92+(i?-0.006:0.008),ep[1]+0.012,0.248);
-      headG.add(pupil);
-      for(var vein=0;vein<5;vein++){
-        var vm=new THREE.Mesh(new THREE.TorusGeometry(0.03+vein*0.004,0.0016,4,14,1.1),
-          new THREE.MeshBasicMaterial({color:0x7e2a22}));
-        vm.position.set(ep[0]*0.92,ep[1]+0.02,0.242);vm.rotation.z=vein*1.27+i;
-        headG.add(vm);
-      }
+      /* 哑黑整眼：保持原位置原大小，只把惨白凸眼换成不反光的黑洞 */
+      var blackEye=new THREE.Mesh(new THREE.SphereGeometry(i?0.046:0.052,18,14),eyeMat);
+      blackEye.scale.set(1.28,0.98,0.58);
+      blackEye.position.set(ep[0]*0.92,ep[1]+0.02,0.218);
+      headG.add(blackEye);eyes.push(blackEye);
     }else{
       var e=new THREE.Mesh(new THREE.SphereGeometry(i?0.029:0.032,16,12),eyeMat);
       e.scale.set(1.25,0.72,0.55);e.position.set(ep[0],ep[1],0.218);
@@ -2305,6 +2320,24 @@ function buildWorld(newSeed){
   seed=newSeed;
   CUR_MAP=MAPS[Math.floor(Math.abs(seed)/100000000)%MAPS.length];
   COLS=CUR_MAP.cols;ROWS=CUR_MAP.rows;SPAWN_C=Math.floor((COLS-1)/2);
+  CELL=CUR_MAP.cell;WALL_H=CUR_MAP.wallH;
+  MAP_MAT={
+    floor:MAT.floor.clone(),brick:MAT.brick.clone(),plaster:MAT.plaster.clone(),
+    roof:MAT.roof.clone(),woodDark:MAT.woodDark.clone(),stoneDark:MAT.stoneDark.clone()
+  };
+  MAP_MAT.floor.color.setHex(CUR_MAP.floorTint);
+  MAP_MAT.brick.color.setHex(CUR_MAP.brickTint);
+  MAP_MAT.plaster.color.setHex(CUR_MAP.plasterTint);
+  MAP_MAT.roof.color.setHex(CUR_MAP.roofTint);
+  MAP_MAT.woodDark.color.setHex(CUR_MAP.woodTint);
+  if(scene){
+    scene.background=new THREE.Color(CUR_MAP.bg);
+    scene.fog=new THREE.FogExp2(CUR_MAP.fog,CUR_MAP.fogDensity);
+  }
+  if(ambientLightRef){ambientLightRef.color.setHex(CUR_MAP.ambient);ambientLightRef.intensity=CUR_MAP.ambientI}
+  if(hemiRef){hemiRef.color.setHex(CUR_MAP.hemiSky);hemiRef.groundColor.setHex(CUR_MAP.hemiGround);hemiRef.intensity=CUR_MAP.hemiI}
+  if(moonLight){moonLight.color.setHex(CUR_MAP.moon);moonLight.intensity=CUR_MAP.moonI}
+  if(rainObj)rainObj.material.opacity=CUR_MAP.rain;
   var rng=mulberry(seed);
   if(world){scene.remove(world)}
   world=new THREE.Group();scene.add(world);
@@ -2316,8 +2349,47 @@ function buildWorld(newSeed){
   maze=genMaze(rng);
   var W=COLS*CELL,H=ROWS*CELL;
   // 地面
-  var floor=new THREE.Mesh(new THREE.PlaneGeometry(W+70,H+70),MAT.floor);
+  var floor=new THREE.Mesh(new THREE.PlaneGeometry(W+70,H+70),MAP_MAT.floor);
   floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;world.add(floor);
+  // 每张地图的地面身份：义庄石灰线 / 纸扎铺满地纸片 / 宗祠红毯 / 老宅青石庭院
+  (function groundIdentity(){
+    var accentMat=new THREE.MeshStandardMaterial({color:CUR_MAP.accent,roughness:0.96});
+    if(CUR_MAP.landmark==="ancestral"){
+      var carpet=new THREE.Mesh(new THREE.PlaneGeometry(2.5,H+8),
+        new THREE.MeshStandardMaterial({map:TEX.weave,color:0x7e161c,roughness:1}));
+      carpet.rotation.x=-Math.PI/2;carpet.position.set(cellCenter(SPAWN_C,0).x,0.014,0);
+      carpet.receiveShadow=true;world.add(carpet);
+      [-1.32,1.32].forEach(function(off){
+        var trim=new THREE.Mesh(new THREE.PlaneGeometry(0.14,H+8),
+          new THREE.MeshStandardMaterial({color:0xa8895a,roughness:0.8}));
+        trim.rotation.x=-Math.PI/2;trim.position.set(cellCenter(SPAWN_C,0).x+off,0.018,0);world.add(trim);
+      });
+    }else if(CUR_MAP.landmark==="coffins"){
+      for(var gr=0;gr<ROWS;gr++)for(var gc=0;gc<COLS;gc++){
+        if((gr+gc)%2)continue;
+        var cc=cellCenter(gc,gr);
+        var lime=new THREE.Mesh(new THREE.PlaneGeometry(CELL*0.72,0.18),
+          new THREE.MeshStandardMaterial({color:0xc8d2c8,roughness:1}));
+        lime.rotation.x=-Math.PI/2;lime.position.set(cc.x,0.013,cc.z);world.add(lime);
+      }
+    }else if(CUR_MAP.landmark==="paper"){
+      var paperCols=[0xd8c9a0,0xb84a3a,0xd8a83a,0x7e9a6a,0xe8e0cc];
+      for(var pi2=0;pi2<130;pi2++){
+        var sheet=new THREE.Mesh(new THREE.PlaneGeometry(0.42+rng()*0.5,0.55+rng()*0.65),
+          new THREE.MeshStandardMaterial({color:paperCols[Math.floor(rng()*paperCols.length)],roughness:1,side:THREE.DoubleSide}));
+        sheet.rotation.x=-Math.PI/2;sheet.rotation.z=rng()*Math.PI;
+        sheet.position.set((rng()-0.5)*W,0.012+pi2*0.00008,(rng()-0.5)*H);
+        world.add(sheet);
+      }
+    }else{
+      for(var sr2=0;sr2<ROWS;sr2++){
+        var sc2=cellCenter(SPAWN_C,sr2);
+        var slab2=new THREE.Mesh(new THREE.PlaneGeometry(2.7,CELL*0.82),MAP_MAT.stoneDark);
+        slab2.rotation.x=-Math.PI/2;slab2.position.set(sc2.x,0.012,sc2.z);
+        slab2.receiveShadow=true;world.add(slab2);
+      }
+    }
+  })();
   // 庭院石板路（出生点到大门）
   var spawn=cellCenter(SPAWN_C,ROWS-1);
   // 墙体
@@ -2325,14 +2397,14 @@ function buildWorld(newSeed){
   function addWall(x,z,horiz,isGate){
     wallSegs.push({x:x,z:z,horiz:horiz});
     if(isGate)return;
-    var mat=rng()<0.55?MAT.brick:MAT.plaster;
+    var mat=rng()<CUR_MAP.brickRatio?MAP_MAT.brick:MAP_MAT.plaster;
     var w=box(world,horiz?CELL+0.55:0.55,WALL_H,horiz?0.55:CELL+0.55,mat,x,WALL_H/2,z);
     w.castShadow=true;
     // 瓦顶压檐
-    var cap=box(world,horiz?CELL+0.9:1.05,0.22,horiz?1.05:CELL+0.9,MAT.roof,x,WALL_H+0.1,z);
+    var cap=box(world,horiz?CELL+0.9:1.05,0.22,horiz?1.05:CELL+0.9,MAP_MAT.roof,x,WALL_H+0.1,z);
     cap.castShadow=false;
     // 石基座 + 檐下椽头
-    var plinth=box(world,horiz?CELL+0.62:0.68,0.34,horiz?0.68:CELL+0.62,MAT.stoneDark,x,0.17,z);
+    var plinth=box(world,horiz?CELL+0.62:0.68,0.34,horiz?0.68:CELL+0.62,MAP_MAT.stoneDark,x,0.17,z);
     plinth.castShadow=false;
     [-1,1].forEach(function(sd){
       var ao=new THREE.Mesh(new THREE.PlaneGeometry(CELL+0.55,1.15),MAT.ao);
@@ -2367,7 +2439,9 @@ function buildWorld(newSeed){
                     minZ:z-(horiz?0.28:CELL/2+0.27),maxZ:z+(horiz?0.28:CELL/2+0.27)});
     // 装饰：花窗 / 对联 / 木门
     var roll=rng();
-    if(roll<0.20){
+    var winChance=CUR_MAP.decor==="mourning"?0.07:(CUR_MAP.decor==="paper"?0.12:(CUR_MAP.decor==="ancestral"?0.16:0.20));
+    var bannerChance=winChance+(CUR_MAP.decor==="home"?0.14:0.30);
+    if(roll<winChance){
       [-1,1].forEach(function(s){
         var win=new THREE.Mesh(new THREE.PlaneGeometry(1.15,1.45),MAT.window);
         if(horiz){win.position.set(x+(rng()-0.5)*2,2.0,z+s*0.29);win.rotation.y=s>0?0:Math.PI}
@@ -2377,16 +2451,17 @@ function buildWorld(newSeed){
         fr.castShadow=false;
         win.position[horiz?"z":"x"]+=s*0.05;
       });
-    }else if(roll<0.34){
-      var pair=COUPLETS[Math.floor(rng()*COUPLETS.length)];
+    }else if(roll<bannerChance){
+      var pair=CUR_MAP.couplets[Math.floor(rng()*CUR_MAP.couplets.length)];
       [-1,1].forEach(function(s,idx){
-        var cp=new THREE.Mesh(new THREE.PlaneGeometry(0.42,2.3),
-          new THREE.MeshStandardMaterial({map:coupletTex(pair[idx]),roughness:0.9}));
+        var cp=new THREE.Mesh(new THREE.PlaneGeometry(CUR_MAP.decor==="mourning"?0.58:0.42,CUR_MAP.decor==="ancestral"?3.1:2.3),
+          new THREE.MeshStandardMaterial({map:coupletTex(pair[idx]),roughness:0.9,
+            color:CUR_MAP.decor==="mourning"?0xe8ece2:(CUR_MAP.decor==="paper"?0xffd98a:0xffffff)}));
         if(horiz){cp.position.set(x+(idx?1.5:-1.5),1.75,z+s*0.29);cp.rotation.y=s>0?0:Math.PI}
         else{cp.position.set(x+s*0.29,1.75,z+(idx?1.5:-1.5));cp.rotation.y=s>0?Math.PI/2:-Math.PI/2}
         world.add(cp);
       });
-    }else if(roll<0.44){
+    }else if(roll<bannerChance+0.10){
       [-1,1].forEach(function(s){
         var door=box(world,horiz?1.5:0.1,2.6,horiz?0.1:1.5,MAT.wood,
           horiz?x:x+s*0.3,1.3,horiz?z+s*0.3:z);
@@ -2425,9 +2500,9 @@ function buildWorld(newSeed){
     var lan=makeLantern(0.95+rng()*0.35,rng()<0.3);
     lan.position.set(cc.x+(rng()-0.5)*2.4,WALL_H-1.05,cc.z+(rng()-0.5)*2.4);
     world.add(lan);
-    var entry={g:lan,phase:rng()*9,baseY:lan.position.y,light:null};
+    var entry={g:lan,phase:rng()*9,baseY:lan.position.y,light:null,baseI:CUR_MAP.lanternI};
     if(lightBudget>0&&(lc+lr)%2===0){
-      var pl=new THREE.PointLight(0xe85e2e,27,12.5,2);
+      var pl=new THREE.PointLight(CUR_MAP.lantern,CUR_MAP.lanternI,13.5,2);
       pl.position.copy(lan.position);world.add(pl);entry.light=pl;lightBudget--;
     }
     lanterns.push(entry);
@@ -2439,18 +2514,20 @@ function buildWorld(newSeed){
   if(CUR_MAP.bias)propTypes=CUR_MAP.bias;
   var usedCells={};
   usedCells[(ROWS-1)*COLS+SPAWN_C]=1;usedCells[SPAWN_C]=1;
+  usedCells[Math.floor(ROWS/2)*COLS+Math.floor(COLS/2)]=1;
   var shuffled=[];
   for(var sr=0;sr<ROWS;sr++)for(var sc=0;sc<COLS;sc++)shuffled.push([sc,sr]);
-  shuffled.sort(function(){return rng()-0.5});
+  for(var sh=shuffled.length-1;sh>0;sh--){var sj=Math.floor(rng()*(sh+1));var st=shuffled[sh];shuffled[sh]=shuffled[sj];shuffled[sj]=st}
   var propCount=0;
   for(var si=0;si<shuffled.length&&propCount<CUR_MAP.props;si++){
     var pc2=shuffled[si][0],pr2=shuffled[si][1];
     if(usedCells[pr2*COLS+pc2])continue;
-    if(rng()<0.5)continue;
+    if(rng()<0.16)continue;
     var type=propTypes[Math.floor(rng()*propTypes.length)];
-    if(propCount===1||propCount===7||propCount===14)type="wardrobe";
-    if(propCount===3)type="sedan";
-    if(propCount===5)type="vanity";
+    if(propCount===7||propCount===14||propCount===21)type="wardrobe";
+    else if(propCount===1)type=CUR_MAP.landmark==="coffins"?"coffin":(CUR_MAP.landmark==="paper"?"decoy":(CUR_MAP.landmark==="ancestral"?"altar":"sedan"));
+    else if(propCount===3)type=CUR_MAP.landmark==="coffins"?"coffin":(CUR_MAP.landmark==="paper"?"screen":(CUR_MAP.landmark==="ancestral"?"altar":"vanity"));
+    else if(propCount===5)type=CUR_MAP.landmark==="coffins"?"altar":(CUR_MAP.landmark==="paper"?"sedan":(CUR_MAP.landmark==="ancestral"?"screen":"wardrobe"));
     var ctr2=cellCenter(pc2,pr2);
     // 靠一面存在的墙摆放
     var cell2=maze[pr2][pc2],sides=[];
@@ -2474,7 +2551,7 @@ function buildWorld(newSeed){
     else if(type==="bed"){obj=makeBed();rad=1.1;ry+=Math.PI/2}
     else if(type==="decoy"){
       var robes=[MAT.robeBlue,MAT.robePurple,MAT.robeGreen,MAT.robeRed];
-      obj=makePaperPerson(robes[Math.floor(rng()*robes.length)],{eyeColor:0x221108});
+      obj=makePaperPerson(robes[Math.floor(rng()*robes.length)],{});
       obj.position.y=0.42;rad=0.55;
       decoys.push({g:obj,head:obj.userData.head,baseRy:ry,phase:rng()*9});
     }
@@ -2494,13 +2571,80 @@ function buildWorld(newSeed){
     propColliders.push({x:px2,z:pz2,r:rad});
     usedCells[pr2*COLS+pc2]=1;propCount++;
   }
-  // 中央古井
+  // 中央地标：每张地图一眼能认出来，不再全是同一口井
   var wellC=cellCenter(Math.floor(COLS/2),Math.floor(ROWS/2));
-  var well=makeWell();well.position.set(wellC.x,0,wellC.z);world.add(well);
-  var wellBlob=new THREE.Mesh(new THREE.PlaneGeometry(3,3),MAT.blob);
+  if(CUR_MAP.landmark==="well"){
+    var well=makeWell();well.position.set(wellC.x,0,wellC.z);world.add(well);
+    propColliders.push({x:wellC.x,z:wellC.z,r:1.05});
+  }else if(CUR_MAP.landmark==="coffins"){
+    // 义庄：两排停尸棺 + 白幡，中间留窄道
+    [-1.55,1.55].forEach(function(offX){
+      [-1.65,0,1.65].forEach(function(offZ,ci3){
+        var cf=makeCoffin();cf.scale.setScalar(0.92);
+        cf.position.set(wellC.x+offX,0,wellC.z+offZ);cf.rotation.y=(ci3-1)*0.05;
+        world.add(cf);propColliders.push({x:wellC.x+offX,z:wellC.z+offZ,r:0.82});
+      });
+    });
+    [-2.55,2.55].forEach(function(offX){
+      cyl(world,0.045,0.055,4.3,MAP_MAT.woodDark,wellC.x+offX,2.15,wellC.z,8);
+      var banner=new THREE.Mesh(new THREE.PlaneGeometry(0.72,2.7),
+        new THREE.MeshStandardMaterial({map:coupletTex(offX<0?"停尸莫问":"夜巡休应"),color:0xeef2e8,
+          roughness:1,side:THREE.DoubleSide}));
+      banner.position.set(wellC.x+offX,2.45,wellC.z+0.08);world.add(banner);
+    });
+  }else if(CUR_MAP.landmark==="paper"){
+    // 纸扎铺：竹架上悬着三具未点睛纸人，脚下堆满彩纸与竹篾
+    [-1.7,1.7].forEach(function(offX){
+      cyl(world,0.05,0.06,3.0,MAP_MAT.woodDark,wellC.x+offX,1.5,wellC.z,8);
+    });
+    var cross=cyl(world,0.045,0.045,3.8,MAP_MAT.woodDark,wellC.x,2.92,wellC.z,8);
+    cross.rotation.z=Math.PI/2;
+    [-1.25,0,1.25].forEach(function(offX,hi){
+      var hang=makePaperPerson([MAT.robeRed,MAT.robeGreen,MAT.robePurple][hi],{});
+      hang.scale.setScalar(0.82);hang.position.set(wellC.x+offX,0.72,wellC.z);
+      hang.rotation.y=(hi-1)*0.22;world.add(hang);
+      decoys.push({g:hang,head:hang.userData.head,baseRy:hang.rotation.y,phase:rng()*9});
+      propColliders.push({x:wellC.x+offX,z:wellC.z,r:0.48});
+      var rope2=cyl(world,0.012,0.012,0.72,MAT.woodDark,wellC.x+offX,2.62,wellC.z,5);
+      rope2.castShadow=false;
+    });
+    var stackCols=[0xd8c9a0,0xb84a3a,0xd8a83a,0x7e9a6a];
+    for(var st2=0;st2<8;st2++){
+      var stack=box(world,0.85,0.09,1.15,
+        new THREE.MeshStandardMaterial({color:stackCols[st2%4],roughness:1}),
+        wellC.x-1.55+(st2%2)*3.1,0.08+Math.floor(st2/2)*0.1,wellC.z+1.55,(rng()-0.5)*0.24);
+      stack.castShadow=false;
+    }
+  }else{
+    // 宗祠：三级牌位台 + 两侧巨香，红毯尽头的祖宗墙
+    box(world,4.4,0.28,2.5,MAP_MAT.woodDark,wellC.x,0.14,wellC.z-0.4);
+    box(world,3.7,0.28,1.9,MAP_MAT.woodDark,wellC.x,0.42,wellC.z-0.65);
+    box(world,3.0,0.28,1.35,MAP_MAT.woodDark,wellC.x,0.7,wellC.z-0.88);
+    for(var tier2=0;tier2<3;tier2++){
+      var nTab=7-tier2*2;
+      for(var tb=0;tb<nTab;tb++){
+        var tx2=wellC.x+(tb-(nTab-1)/2)*0.52,tz2=wellC.z-0.25-tier2*0.42,ty2=0.72+tier2*0.28;
+        box(world,0.34,0.62,0.07,MAT.woodDark,tx2,ty2+0.31,tz2);
+        var face2=new THREE.Mesh(new THREE.PlaneGeometry(0.26,0.5),
+          new THREE.MeshBasicMaterial({map:plaqueTex("林")}));
+        face2.position.set(tx2,ty2+0.31,tz2+0.045);world.add(face2);
+      }
+    }
+    [-2.15,2.15].forEach(function(offX){
+      cyl(world,0.34,0.24,0.62,MAT.gold,wellC.x+offX,0.31,wellC.z+0.85,16);
+      for(var inc=0;inc<5;inc++){
+        var stick2=cyl(world,0.025,0.025,1.45,
+          new THREE.MeshStandardMaterial({color:0x8e2f30,roughness:0.85}),
+          wellC.x+offX+(inc-2)*0.11,1.25,wellC.z+0.85,6);
+        stick2.rotation.z=(inc-2)*0.07;
+      }
+      propColliders.push({x:wellC.x+offX,z:wellC.z+0.85,r:0.52});
+    });
+    propColliders.push({x:wellC.x,z:wellC.z-0.55,r:1.55});
+  }
+  var wellBlob=new THREE.Mesh(new THREE.PlaneGeometry(4.6,4.6),MAT.blob);
   wellBlob.rotation.x=-Math.PI/2;wellBlob.position.set(wellC.x,0.021,wellC.z);
   wellBlob.renderOrder=1;world.add(wellBlob);
-  propColliders.push({x:wellC.x,z:wellC.z,r:1.05});
   // 灵堂主祭台（鬼的出生点）
   var altarC=cellCenter(SPAWN_C,0);
   var mainAltar=makeAltar();mainAltar.scale.setScalar(1.35);
@@ -2509,51 +2653,107 @@ function buildWorld(newSeed){
   var plaque=new THREE.Mesh(new THREE.PlaneGeometry(3.4,0.85),
     new THREE.MeshStandardMaterial({map:plaqueTex(CUR_MAP.plaque),roughness:0.85}));
   plaque.position.set(altarC.x,3.0,altarC.z-CELL/2+0.32);world.add(plaque);
-  // 五道镇宅符：放在离出生点最远且彼此分散的格子
+  /* ---- 道具系统（修复“没道具”）：分层分散 + 光柱光圈字标 + 出生点补给 ----
+     旧版所有道具都取 BFS 最远的几个格子，挤在宅子深处又小又暗，玩家前期根本看不见。
+     新版按距出生点距离分层铺满全图，每件都有彩色光柱、地面光圈和悬浮字标。 */
   var cand=[];
   for(var tr=0;tr<ROWS;tr++)for(var tc=0;tc<COLS;tc++){
     if(tc===SPAWN_C&&tr===ROWS-1)continue;
     cand.push({c:tc,r:tr,d:distFromSpawn[tr*COLS+tc]||0});
   }
-  cand.sort(function(a,b){return b.d-a.d});
-  var chosen=[];
-  for(var ci=0;ci<cand.length&&chosen.length<5;ci++){
-    var ok=true;
-    for(var cj=0;cj<chosen.length;cj++)
-      if(Math.abs(chosen[cj].c-cand[ci].c)+Math.abs(chosen[cj].r-cand[ci].r)<3)ok=false;
-    if(ok)chosen.push(cand[ci]);
+  var maxItemDist=Math.max.apply(null,cand.map(function(q){return q.d}).concat([1]));
+  var itemUsedCells={};
+  itemUsedCells[(ROWS-1)*COLS+SPAWN_C]=1;
+  itemUsedCells[SPAWN_C]=1;
+  itemUsedCells[Math.floor(ROWS/2)*COLS+Math.floor(COLS/2)]=1;
+  function shuffledCells(list){
+    var a=list.slice();
+    for(var i=a.length-1;i>0;i--){var j=Math.floor(rng()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}
+    return a;
   }
-  while(chosen.length<5)chosen.push(cand[chosen.length*3]);
+  function pickItemCells(count,minFrac,maxFrac,sep){
+    var picked=[];
+    function tryPick(minD,maxD,minSep){
+      var pool=shuffledCells(cand.filter(function(q){
+        return q.d>=minD&&q.d<=maxD&&!itemUsedCells[q.r*COLS+q.c];
+      }));
+      for(var i=0;i<pool.length&&picked.length<count;i++){
+        var q=pool[i],ok=true;
+        for(var k in itemUsedCells){
+          var uc=k%COLS,ur=Math.floor(k/COLS);
+          if(Math.abs(uc-q.c)+Math.abs(ur-q.r)<minSep){ok=false;break}
+        }
+        if(!ok)continue;
+        picked.push(q);itemUsedCells[q.r*COLS+q.c]=1;
+      }
+    }
+    tryPick(Math.floor(maxItemDist*minFrac),Math.ceil(maxItemDist*maxFrac),sep);
+    if(picked.length<count)tryPick(Math.floor(maxItemDist*minFrac),Math.ceil(maxItemDist*maxFrac),1);
+    if(picked.length<count)tryPick(2,maxItemDist,1);
+    if(picked.length<count)tryPick(1,maxItemDist,0);
+    return picked;
+  }
+  function itemMarker(g,label,color,labelY,ringY,beamY,beamH,scale){
+    var beam=new THREE.Mesh(new THREE.CylinderGeometry(0.13*scale,0.3*scale,beamH,14,1,true),
+      new THREE.MeshBasicMaterial({color:color,transparent:true,opacity:0.11,
+        depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));
+    beam.position.y=beamY;beam.renderOrder=4;g.add(beam);beams.push(beam);
+    var ring=new THREE.Mesh(new THREE.RingGeometry(0.48*scale,0.62*scale,28),
+      new THREE.MeshBasicMaterial({color:color,transparent:true,opacity:0.72,
+        depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));
+    ring.rotation.x=-Math.PI/2;ring.position.y=ringY;ring.renderOrder=4;g.add(ring);
+    var labelTex=makeTex(128,128,function(x,w,h){
+      x.clearRect(0,0,w,h);
+      x.beginPath();x.arc(64,64,52,0,7);
+      x.fillStyle="rgba(8,5,3,0.78)";x.fill();
+      x.lineWidth=7;x.strokeStyle="#"+new THREE.Color(color).getHexString();x.stroke();
+      x.fillStyle="#fff3d6";x.font="bold 58px 'Songti SC',serif";
+      x.textAlign="center";x.textBaseline="middle";x.fillText(label,64,68);
+    });
+    var spr=new THREE.Sprite(new THREE.SpriteMaterial({map:labelTex,transparent:true,
+      depthWrite:false,opacity:0.96}));
+    spr.scale.set(0.62*scale,0.62*scale,1);spr.position.y=labelY;spr.renderOrder=6;g.add(spr);
+    var glow=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX.paper,color:color,transparent:true,
+      opacity:0.34,depthWrite:false,blending:THREE.AdditiveBlending}));
+    glow.scale.set(1.55*scale,1.55*scale,1);glow.position.y=labelY-0.55*scale;g.add(glow);
+    return {beam:beam,ring:ring,label:spr,glow:glow};
+  }
+  // 五道镇宅符：由近及远五层各一，不再全挤在最远处
+  var chosen=[];
+  [[0.16,0.34],[0.34,0.50],[0.50,0.68],[0.68,0.86],[0.84,1.01]].forEach(function(band){
+    var one=pickItemCells(1,band[0],band[1],3);
+    if(one.length)chosen.push(one[0]);
+  });
+  while(chosen.length<5){
+    var extra=pickItemCells(1,0.25,1.01,2);
+    if(!extra.length)break;
+    chosen.push(extra[0]);
+  }
   chosen.forEach(function(ch){
     var p=cellCenter(ch.c,ch.r);
-    var g=new THREE.Group();g.position.set(p.x,1.35,p.z);
-    var tal=new THREE.Mesh(new THREE.PlaneGeometry(0.52,1.3),MAT.talisman);
+    var g=new THREE.Group();g.position.set(p.x,1.42,p.z);
+    var tal=new THREE.Mesh(new THREE.PlaneGeometry(0.74,1.78),MAT.talisman);
     g.add(tal);
-    var glow=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX.paper,color:0xe8c85a,transparent:true,
-      opacity:0.24,depthWrite:false,blending:THREE.AdditiveBlending}));
-    glow.scale.set(1.25,1.25,1);g.add(glow);
-    var beamGeo=new THREE.CylinderGeometry(0.16,0.34,7,12,1,true);
-    var beam=new THREE.Mesh(beamGeo,new THREE.MeshBasicMaterial({color:0xe8c85a,transparent:true,
-      opacity:0.026,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));
-    beam.position.y=2.6;g.add(beam);
+    var talBack=tal.clone();talBack.rotation.y=Math.PI/2;g.add(talBack);
+    itemMarker(g,"符",0xe8c85a,1.28,-1.38,2.7,8.5,1.25);
     world.add(g);
-    pickups.push({g:g,x:p.x,z:p.z,taken:false,phase:Math.random()*9});
-    beams.push(beam);
+    pickups.push({g:g,x:p.x,z:p.z,taken:false,phase:rng()*9,baseY:1.42});
   });
-  // 定身符补给（香束）
-  var charmCells=[cand[6],cand[12],cand[18]];
-  charmCells.forEach(function(ch){
-    if(!ch)return;var p=cellCenter(ch.c,ch.r);
-    var g=new THREE.Group();g.position.set(p.x+1.2,0.85,p.z+1.2);
-    for(var i=0;i<5;i++){
-      var stick=cyl(g,0.014,0.014,0.62,new THREE.MeshStandardMaterial({color:0x7e2422,roughness:0.8}), (i-2)*0.045,0,(i%2)*0.04,5);
-      stick.rotation.z=(i-2)*0.09;
+  // 定身符补给（香束+黄符）：4 处，中近距离就能拿到
+  pickItemCells(4,0.06,0.92,3).forEach(function(ch){
+    var p=cellCenter(ch.c,ch.r);
+    var ix=p.x+1.05,iz=p.z+1.05;
+    var g=new THREE.Group();g.position.set(ix,0.92,iz);
+    for(var i=0;i<7;i++){
+      var stick=cyl(g,0.02,0.02,0.92,new THREE.MeshStandardMaterial({color:0x9e2a24,roughness:0.75}),
+        (i-3)*0.055,0,(i%2)*0.05,5);
+      stick.rotation.z=(i-3)*0.09;
     }
-    var glow=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX.paper,color:0xff7a50,transparent:true,
-      opacity:0.22,depthWrite:false,blending:THREE.AdditiveBlending}));
-    glow.scale.set(0.95,0.95,1);g.add(glow);
+    var miniTal=new THREE.Mesh(new THREE.PlaneGeometry(0.34,0.82),MAT.talisman);
+    miniTal.position.set(0,0.08,0.1);g.add(miniTal);
+    itemMarker(g,"定",0xff5a3a,0.92,-0.88,1.55,4.6,1);
     world.add(g);
-    charms.push({g:g,x:p.x+1.2,z:p.z+1.2,taken:false,phase:Math.random()*9});
+    charms.push({g:g,x:ix,z:iz,taken:false,phase:rng()*9,baseY:0.92});
   });
   /* ---- 第二轮：可开关的内门（关门断后，鬼会砸门而入） ---- */
   var doorCands=[];
@@ -2598,75 +2798,86 @@ function buildWorld(newSeed){
     doors.push({x:dx2,z:dz2,hinge:hinge,open:false,anim:0,col:dcol,cool:0,rattleT:0});
     doorPlaced++;
   }
-  /* ---- 六页残信 / 桐油瓶 / 替身纸人 ---- */
-  var noteCells=[cand[2],cand[5],cand[9],cand[14],cand[20],cand[27]];
-  noteCells.forEach(function(ch,idx){
-    if(!ch)return;var p=cellCenter(ch.c,ch.r);
-    var nx=p.x+(rng()-0.5)*2.2,nz=p.z+(rng()-0.5)*2.2;
-    var g=new THREE.Group();g.position.set(nx,1.05,nz);
-    var paper=new THREE.Mesh(new THREE.PlaneGeometry(0.42,0.54),MAT.note);
-    paper.rotation.x=-0.35;g.add(paper);
-    var glow=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX.paper,color:0xd8c9a0,transparent:true,
-      opacity:0.16,depthWrite:false,blending:THREE.AdditiveBlending}));
-    glow.scale.set(0.7,0.7,1);g.add(glow);
+  /* ---- 六页残信 / 桐油瓶 / 替身纸人 / 铜钱 / 香炉：全部铺满全图 ---- */
+  pickItemCells(6,0.05,1.01,2).forEach(function(ch,idx){
+    var p=cellCenter(ch.c,ch.r);
+    var nx=p.x+(rng()-0.5)*1.5,nz=p.z+(rng()-0.5)*1.5;
+    var g=new THREE.Group();g.position.set(nx,1.08,nz);
+    var paper=new THREE.Mesh(new THREE.PlaneGeometry(0.62,0.8),MAT.note);
+    paper.rotation.x=-0.28;g.add(paper);
+    var paper2=paper.clone();paper2.rotation.y=Math.PI/2;g.add(paper2);
+    itemMarker(g,"信",0xd8c9a0,0.82,-1.04,1.35,4.2,0.92);
     world.add(g);
-    notePickups.push({g:g,x:nx,z:nz,idx:idx,taken:false,phase:rng()*9});
+    notePickups.push({g:g,x:nx,z:nz,idx:idx,taken:false,phase:rng()*9,baseY:1.08});
   });
-  [cand[4],cand[11],cand[17],cand[24]].forEach(function(ch){
-    if(!ch)return;var p=cellCenter(ch.c,ch.r);
-    var ox=p.x+(rng()-0.5)*2.6,oz=p.z+(rng()-0.5)*2.6;
-    var g=new THREE.Group();g.position.set(ox,0.62,oz);
-    cyl(g,0.11,0.14,0.34,new THREE.MeshPhysicalMaterial({color:0x5e4020,roughness:0.18,clearcoat:0.7,clearcoatRoughness:0.15}),0,0,0,12);
-    cyl(g,0.045,0.045,0.14,MAT.woodDark,0,0.23,0,8);
-    var glow=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX.paper,color:0xffb84a,transparent:true,
-      opacity:0.22,depthWrite:false,blending:THREE.AdditiveBlending}));
-    glow.scale.set(0.62,0.62,1);g.add(glow);
+  function makeOilPickup(ox,oz){
+    var g=new THREE.Group();g.position.set(ox,0.72,oz);
+    cyl(g,0.17,0.21,0.52,new THREE.MeshPhysicalMaterial({color:0x8a5a20,roughness:0.16,
+      clearcoat:0.8,clearcoatRoughness:0.12,emissive:0x3a1e05,emissiveIntensity:0.55}),0,0,0,14);
+    cyl(g,0.065,0.065,0.2,MAT.woodDark,0,0.34,0,8);
+    var flame2=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX.paper,color:0xffb84a,transparent:true,
+      opacity:0.75,depthWrite:false,blending:THREE.AdditiveBlending}));
+    flame2.scale.set(0.42,0.62,1);flame2.position.y=0.18;g.add(flame2);
+    itemMarker(g,"油",0xffb84a,0.95,-0.68,1.45,4.6,1);
     world.add(g);
-    oilPickups.push({g:g,x:ox,z:oz,taken:false,phase:rng()*9});
-  });
-  if(cand[8]){
-    var sp=cellCenter(cand[8].c,cand[8].r);
-    var sg2=new THREE.Group();sg2.position.set(sp.x-1.1,0.95,sp.z-1.1);
-    var mini=makePaperPerson(MAT.robeGreen,{eyeColor:0x221108});
-    mini.scale.setScalar(0.42);mini.position.y=-0.42;sg2.add(mini);
-    var sglow=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX.paper,color:0x9ad8a8,transparent:true,
-      opacity:0.2,depthWrite:false,blending:THREE.AdditiveBlending}));
-    sglow.scale.set(0.9,0.9,1);sg2.add(sglow);
-    world.add(sg2);
-    substitutePickup={g:sg2,x:sp.x-1.1,z:sp.z-1.1,taken:false,phase:rng()*9};
+    oilPickups.push({g:g,x:ox,z:oz,taken:false,phase:rng()*9,baseY:0.72});
   }
-
-  /* ---- 新玩法：铜钱堆（投币引鬼） / 香炉（点香回理智） ---- */
-  [cand[3],cand[10],cand[16],cand[22]].forEach(function(ch){
-    if(!ch)return;var p=cellCenter(ch.c,ch.r);
-    var cx=p.x-1.3,cz=p.z+1.1,g=new THREE.Group();g.position.set(cx,0,cz);
-    for(var i=0;i<7;i++){
-      var coin=cyl(g,0.17,0.17,0.035,MAT.gold,(rng()-0.5)*0.3,0.05+i*0.04,(rng()-0.5)*0.3,16);
+  pickItemCells(5,0.05,0.96,3).forEach(function(ch){
+    var p=cellCenter(ch.c,ch.r);
+    makeOilPickup(p.x+(rng()-0.5)*1.6,p.z+(rng()-0.5)*1.6);
+  });
+  var subCells=pickItemCells(1,0.45,0.92,3);
+  if(subCells.length){
+    var sp=cellCenter(subCells[0].c,subCells[0].r);
+    var sg2=new THREE.Group();sg2.position.set(sp.x,1.02,sp.z);
+    var mini=makePaperPerson(MAT.robeGreen,{});
+    mini.scale.setScalar(0.5);mini.position.y=-0.5;sg2.add(mini);
+    itemMarker(sg2,"替",0x7ee8a0,1.05,-0.98,1.65,5,1.05);
+    world.add(sg2);
+    substitutePickup={g:sg2,x:sp.x,z:sp.z,taken:false,phase:rng()*9,baseY:1.02};
+  }
+  function makeCoinPile(cx,cz){
+    var g=new THREE.Group();g.position.set(cx,0,cz);
+    for(var i=0;i<11;i++){
+      var coin=cyl(g,0.24,0.24,0.045,MAT.gold,(rng()-0.5)*0.42,0.06+i*0.05,(rng()-0.5)*0.42,18);
       coin.rotation.y=rng()*3;
     }
-    var glow=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX.paper,color:0xe8c85a,transparent:true,
-      opacity:0.2,depthWrite:false,blending:THREE.AdditiveBlending}));
-    glow.scale.set(0.85,0.85,1);glow.position.y=0.45;g.add(glow);
+    var topCoin=cyl(g,0.3,0.3,0.05,new THREE.MeshStandardMaterial({color:0xd8a83a,metalness:0.85,
+      roughness:0.3,emissive:0x4a2c05,emissiveIntensity:0.6}),0,0.66,0,20);
+    topCoin.rotation.x=0.35;
+    itemMarker(g,"钱",0xe8c85a,1.28,0.035,1.8,5,1);
     world.add(g);
-    coinPiles.push({g:g,x:cx,z:cz,taken:false,phase:rng()*9});
+    coinPiles.push({g:g,x:cx,z:cz,taken:false,phase:rng()*9,baseY:0});
+  }
+  pickItemCells(5,0.05,0.96,3).forEach(function(ch){
+    var p=cellCenter(ch.c,ch.r);
+    makeCoinPile(p.x+(rng()-0.5)*1.5,p.z+(rng()-0.5)*1.5);
   });
-  [cand[7],cand[15],cand[23]].forEach(function(ch){
-    if(!ch)return;var p=cellCenter(ch.c,ch.r);
-    var bx=p.x+1.35,bz=p.z-1.15,g=new THREE.Group();g.position.set(bx,0,bz);
-    var bronze=new THREE.MeshStandardMaterial({color:0x6e5626,metalness:0.55,roughness:0.5});
-    cyl(g,0.34,0.22,0.5,bronze,0,0.25,0,14);
-    cyl(g,0.42,0.36,0.16,bronze,0,0.56,0,14);
-    for(var i=0;i<3;i++){
-      var stick=cyl(g,0.016,0.016,0.7,new THREE.MeshStandardMaterial({color:0x8e2f30,roughness:0.8}),(i-1)*0.11,0.9,0,5);
-      stick.rotation.z=(i-1)*0.14;
+  // 出生点补给：一进门左右就能看见油和钱，证明道具系统在工作，也给前期容错
+  makeOilPickup(spawn.x-2.05,spawn.z+0.55);
+  makeCoinPile(spawn.x+2.05,spawn.z+0.55);
+  pickItemCells(3,0.18,0.96,4).forEach(function(ch){
+    var p=cellCenter(ch.c,ch.r);
+    var bx=p.x+1.15,bz=p.z-1.0,g=new THREE.Group();g.position.set(bx,0,bz);
+    var bronze=new THREE.MeshStandardMaterial({color:0x8a6a2e,metalness:0.6,roughness:0.42,
+      emissive:0x2a1804,emissiveIntensity:0.4});
+    cyl(g,0.42,0.27,0.62,bronze,0,0.31,0,16);
+    cyl(g,0.52,0.44,0.2,bronze,0,0.7,0,16);
+    for(var i=0;i<5;i++){
+      var stick=cyl(g,0.022,0.022,0.95,new THREE.MeshStandardMaterial({color:0xa83232,roughness:0.75}),
+        (i-2)*0.12,1.12,0,5);
+      stick.rotation.z=(i-2)*0.11;
     }
-    var glow=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX.paper,color:0xffb84a,transparent:true,
-      opacity:0.26,depthWrite:false,blending:THREE.AdditiveBlending}));
-    glow.scale.set(1.05,1.05,1);glow.position.y=1.15;g.add(glow);
+    var marker=itemMarker(g,"香",0xff9a3a,1.72,0.035,2.15,5.6,1.05);
     world.add(g);
-    propColliders.push({x:bx,z:bz,r:0.55});
-    incenseBurners.push({g:g,x:bx,z:bz,used:false,glow:glow});
+    propColliders.push({x:bx,z:bz,r:0.58});
+    incenseBurners.push({g:g,x:bx,z:bz,used:false,glow:marker.glow,marker:marker,phase:rng()*9,baseY:0});
   });
+  window.__itemCounts={
+    talismans:pickups.length,charms:charms.length,notes:notePickups.length,
+    oil:oilPickups.length,coins:coinPiles.length,incense:incenseBurners.length,
+    substitute:substitutePickup?1:0,map:CUR_MAP.name,landmark:CUR_MAP.landmark
+  };
   /* ---- 地面真实感：积水 / 碎瓦纸钱（踩响） / 杂草 / 地雾 ---- */
   for(var pu=0;pu<26;pu++){
     var pcx=(rng()-0.5)*(W+22),pcz=(rng()-0.5)*(H+22);
@@ -2784,8 +2995,8 @@ function buildGate(spawn){
   // 两侧墙段（中间留门洞）
   [-1,1].forEach(function(s){
     var segW=(CELL-2.5)/2,cx=spawn.x+s*(1.25+segW/2);
-    box(world,segW+0.3,WALL_H,0.55,MAT.brick,cx,WALL_H/2,gz);
-    box(world,segW+0.5,0.22,1.05,MAT.roof,cx,WALL_H+0.1,gz);
+    box(world,segW+0.3,WALL_H,0.55,MAP_MAT?MAP_MAT.brick:MAT.brick,cx,WALL_H/2,gz);
+    box(world,segW+0.5,0.22,1.05,MAP_MAT?MAP_MAT.roof:MAT.roof,cx,WALL_H+0.1,gz);
     colliders.push({minX:cx-segW/2-0.15,maxX:cx+segW/2+0.15,minZ:gz-0.28,maxZ:gz+0.28});
     // 门前石狮（蹲坐、鬃毛、獠牙口、绣球爪，风化青石）
     var lion=new THREE.Group();lion.position.set(spawn.x+s*2.1,0,gz+1.15);
@@ -2846,11 +3057,11 @@ function buildGate(spawn){
   box(world,4.3,0.2,1.5,MAT.roof,spawn.x,3.75,gz);
   box(world,4.3,0.34,0.4,MAT.roof,spawn.x,3.95,gz);
   var plaque=new THREE.Mesh(new THREE.PlaneGeometry(2.5,0.62),
-    new THREE.MeshStandardMaterial({map:plaqueTex("林家老宅"),roughness:0.85}));
+    new THREE.MeshStandardMaterial({map:plaqueTex(CUR_MAP.plaque),roughness:0.85}));
   plaque.position.set(spawn.x,3.32,gz-0.45);plaque.rotation.y=Math.PI;world.add(plaque);
   var plaque2=plaque.clone();plaque2.position.z=gz+0.45;plaque2.rotation.y=0;world.add(plaque2);
   // 对联
-  var pair=["生人入宅符为引","纸人守夜门不开"];
+  var pair=CUR_MAP.couplets[0];
   [-1,1].forEach(function(s,idx){
     var cp=new THREE.Mesh(new THREE.PlaneGeometry(0.44,2.5),
       new THREE.MeshStandardMaterial({map:coupletTex(pair[idx]),roughness:0.9,side:THREE.DoubleSide}));
@@ -2883,9 +3094,9 @@ function buildGate(spawn){
     gl2.position.set(spawn.x+off,2.52,gz+0.82);world.add(gl2);
     lanterns.push({g:gl2,phase:Math.random()*9,baseY:2.52,light:null});
   });
-  var gateLight=new THREE.PointLight(0xe85e2e,30,14,2);
+  var gateLight=new THREE.PointLight(CUR_MAP.lantern,CUR_MAP.lanternI+4,15,2);
   gateLight.position.set(spawn.x,2.45,gz+1.9);world.add(gateLight);
-  lanterns.push({g:makeLantern(0.001,false),phase:1.7,baseY:2.45,light:gateLight});
+  lanterns.push({g:makeLantern(0.001,false),phase:1.7,baseY:2.45,light:gateLight,baseI:CUR_MAP.lanternI+4});
   colliders.push({minX:spawn.x-1.25,maxX:spawn.x+1.25,minZ:gz-0.3,maxZ:gz+0.3,gate:true});
 }
 
@@ -3124,7 +3335,7 @@ function resetWorldState(){
   oilPickups.forEach(function(o){o.taken=false;o.g.visible=true});
   if(substitutePickup){substitutePickup.taken=false;substitutePickup.g.visible=true}
   coinPiles.forEach(function(o){o.taken=false;o.g.visible=true});
-  incenseBurners.forEach(function(o){o.used=false;if(o.glow)o.glow.visible=true});
+  incenseBurners.forEach(function(o){o.used=false;if(o.marker)Object.keys(o.marker).forEach(function(k){o.marker[k].visible=true})});
   coinFx.forEach(function(fx){scene.remove(fx.m)});coinFx=[];
   doors.forEach(function(d){d.open=false;d.anim=0;d.hinge.rotation.y=0;d.col.disabled=false;d.cool=0;d.rattleT=0});
   $("slats").style.opacity=0;
@@ -3171,7 +3382,7 @@ function startGame(){
   $("cross").style.left=duo?"25%":"50%";
   buildTaliHud();updateItems();updateObjective();
   var mt=document.querySelector(".mapTitle");if(mt)mt.textContent=CUR_MAP.name;
-  showHint(duo?"壹号逃生 · 贰号扮鬼，抓住他！":CUR_MAP.name+" · 集齐五道镇宅符，逃出大门",3.2);
+  showHint(duo?"壹号逃生 · 贰号扮鬼，抓住他！":CUR_MAP.name+"（"+CUR_MAP.desc+"）· 金光柱是镇宅符，红定/橙油/金钱都是道具",4.2);
   onResize();
   if(!IS_TOUCH)lockPointer();
 }
@@ -3434,7 +3645,7 @@ function interact(){
     P.hidden=false;P.x=P.returnX;P.z=P.returnZ;P.seenHiding=false;
     $("slats").style.opacity=0;SFX.creak();
   }else if(it.kind==="incense"){
-    var b=it.obj;b.used=true;if(b.glow)b.glow.visible=false;G.incenseUsed++;
+    var b=it.obj;b.used=true;if(b.marker)Object.keys(b.marker).forEach(function(k){b.marker[k].visible=false});G.incenseUsed++;
     G.sanity=clamp(G.sanity+35,0,100);G.oil=clamp(G.oil+15,0,100);
     SFX.incense();updateItems();
     showHint("香烟袅袅，理智回稳——但烟会引它来",2.8);
@@ -3987,18 +4198,40 @@ function animateWorld(dt){
     L.g.rotation.z=Math.sin(t*1.3+L.phase)*(REDUCED?0.02:0.09);
     L.g.rotation.x=Math.cos(t*1.1+L.phase)*0.06;
     var flick=0.88+Math.sin(t*11+L.phase*7)*0.07+Math.sin(t*23+L.phase)*0.05;
-    if(L.light)L.light.intensity=27*flick*((typeof G!=="undefined"&&G.hunt>0)?0.32+Math.random()*0.25:1);
+    if(L.light)L.light.intensity=(L.baseI||27)*flick*((typeof G!=="undefined"&&G.hunt>0)?0.32+Math.random()*0.25:1);
     if(L.g.userData.glow)L.g.userData.glow.material.opacity=0.15*flick+0.03;
   });
   pickups.forEach(function(pk){
     if(pk.taken)return;
     pk.g.rotation.y=t*1.4+pk.phase;
-    pk.g.position.y=1.35+Math.sin(t*2+pk.phase)*0.14;
+    pk.g.position.y=(pk.baseY||1.42)+Math.sin(t*2+pk.phase)*0.14;
   });
   charms.forEach(function(ch){
     if(ch.taken)return;
     ch.g.rotation.y=t*1.8+ch.phase;
-    ch.g.position.y=0.85+Math.sin(t*2.4+ch.phase)*0.1;
+    ch.g.position.y=(ch.baseY||0.92)+Math.sin(t*2.4+ch.phase)*0.1;
+  });
+  notePickups.forEach(function(n){
+    if(n.taken)return;
+    n.g.rotation.y=t*1.1+n.phase;
+    n.g.position.y=(n.baseY||1.08)+Math.sin(t*1.8+n.phase)*0.1;
+  });
+  oilPickups.forEach(function(o){
+    if(o.taken)return;
+    o.g.rotation.y=t*1.5+o.phase;
+    o.g.position.y=(o.baseY||0.72)+Math.sin(t*2.2+o.phase)*0.09;
+  });
+  coinPiles.forEach(function(o){
+    if(o.taken)return;
+    o.g.rotation.y=Math.sin(t*0.9+o.phase)*0.35;
+  });
+  if(substitutePickup&&!substitutePickup.taken){
+    substitutePickup.g.rotation.y=t*0.9+substitutePickup.phase;
+    substitutePickup.g.position.y=(substitutePickup.baseY||1.02)+
+      Math.sin(t*1.7+substitutePickup.phase)*0.1;
+  }
+  beams.forEach(function(b,i){
+    if(b.material)b.material.opacity=0.09+Math.sin(t*2.6+i*1.37)*0.035;
   });
   for(var cfi=coinFx.length-1;cfi>=0;cfi--){
     var fx=coinFx[cfi];fx.t+=dt;
@@ -4147,12 +4380,12 @@ function animateWorld(dt){
     G.flashT-=dt;
     var fl=Math.max(0,G.flashT)*2.4*(0.6+Math.random()*0.7);
     $("flash").style.opacity=clamp(fl*0.32,0,0.5);
-    if(ambientLightRef)ambientLightRef.intensity=0.32+fl*1.7;
-    if(moonLight)moonLight.intensity=1.08+fl*2.4;
+    if(ambientLightRef)ambientLightRef.intensity=CUR_MAP.ambientI+fl*1.7;
+    if(moonLight)moonLight.intensity=CUR_MAP.moonI+fl*2.4;
   }else{
     $("flash").style.opacity=0;
-    if(ambientLightRef)ambientLightRef.intensity=0.32;
-    if(moonLight)moonLight.intensity=1.08;
+    if(ambientLightRef)ambientLightRef.intensity=CUR_MAP.ambientI;
+    if(moonLight)moonLight.intensity=CUR_MAP.moonI;
   }
   // 宅中异响事件
   if(G.state==="playing"&&G.mode==="single"){
@@ -4383,8 +4616,14 @@ function drawMinimap(){
   pickups.forEach(function(pk){
     if(pk.taken)return;
     var pc=cellAt(pk.x,pk.z);
-    if(G.explored[pc.r*COLS+pc.c])dot(pk.x,pk.z,"#e8c85a",3.2);
+    if(G.explored[pc.r*COLS+pc.c])dot(pk.x,pk.z,"#e8c85a",3.4);
   });
+  charms.forEach(function(o){if(!o.taken){var pc=cellAt(o.x,o.z);
+    if(G.explored[pc.r*COLS+pc.c])dot(o.x,o.z,"#ff5a3a",2.6)}});
+  oilPickups.forEach(function(o){if(!o.taken){var pc=cellAt(o.x,o.z);
+    if(G.explored[pc.r*COLS+pc.c])dot(o.x,o.z,"#ffb84a",2.6)}});
+  coinPiles.forEach(function(o){if(!o.taken){var pc=cellAt(o.x,o.z);
+    if(G.explored[pc.r*COLS+pc.c])dot(o.x,o.z,"#ffe28a",2.4)}});
   // 玩家箭头
   var px=(P.x/(COLS*CELL)+0.5)*W,pz=(P.z/(ROWS*CELL)+0.5)*H;
   var ang=Math.atan2(-Math.cos(P.yaw),-Math.sin(P.yaw));
@@ -4528,6 +4767,10 @@ function wireUi(){
       G.mapSel=parseInt(b.getAttribute("data-map"),10);
       mapBtns.forEach(function(x){x.classList.remove("sel")});
       b.classList.add("sel");initAudio();
+      var md=$("mapDesc");
+      if(md)md.textContent=G.mapSel<0
+        ?"四张场地各不相同：老宅古井、义庄棺阵、纸扎铺悬挂纸人、宗祠牌位红毯。道具都有彩色光柱和字标。"
+        :MAPS[G.mapSel].name+" · "+MAPS[G.mapSel].desc+"。金光柱=镇宅符，红定、橙油、金钱、绿替身、香炉都带字标。";
     });
   });
   $("startBtn").addEventListener("click",startGame);
@@ -4848,7 +5091,7 @@ window.__mpIncense=function(i){
 function applyIncense(list){
   if(!window.incenseBurners||!list)return;
   list.forEach(function(i){var b=incenseBurners[i];
-    if(b&&!b.used){b.used=true;if(b.glow)b.glow.visible=false}});
+    if(b&&!b.used){b.used=true;if(b.marker)Object.keys(b.marker).forEach(function(k){b.marker[k].visible=false})}});
 }
 /* ---------- 开局 ---------- */
 $("mpStart").onclick=function(){
